@@ -24,39 +24,42 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 
 
 
-A vibrating guitar string does not produce a single pure tone. It produces a fundamental frequency plus harmonics: integer multiples of the fundamental that give the note its character. A noisy sensor signal is a slow, meaningful change buried under fast, random fluctuations. A digital communication signal is multiple frequencies carefully packed together. In every case, the signal is a sum of sine waves at different frequencies. Fourier analysis is the mathematical tool that decomposes any signal into those individual frequency components. #Fourier #FrequencyDomain #SignalProcessing
+A motor bearing begins to fail weeks before it stops the machine, and the vibration sensor records the warning the whole time. But plotted against time, the recording is only a rough, shaking line, so nobody sees it. The warning is one small sine wave, hidden under larger ones. Fourier analysis separates any signal into the sine waves that make it, so that each one stands alone as a peak you can read. This lesson shows you how to read those peaks, and how to sample a signal so that the peaks are real. #Fourier #FrequencyDomain #SignalProcessing
 
 <Card title="Why Fourier Matters in Everyday Life" icon="star">
-  Fourier analysis is not just a classroom exercise. It runs quietly behind dozens of things you use every day:
+  Fourier analysis works inside many things you use:
 
-  - **Music and hearing.** Your ear performs a Fourier transform in real time, separating individual instruments from a single pressure wave hitting your eardrum.
-  - **Phone equalizer.** When you boost the bass or cut the treble, you are amplifying or attenuating specific frequency bands of the audio signal.
-  - **Voice recognition.** Before any speech AI processes your words, it first breaks the audio into frequency components using an FFT.
-  - **Medical imaging.** MRI machines reconstruct images from radio frequency signals using 2D and 3D Fourier transforms.
-  - **Vibration diagnostics.** A car mechanic can tell which bearing is failing by the frequency of the noise. The FFT makes that identification precise and automatic.
-  - **Compression.** JPEG images and MP3 audio files are Fourier-based: keep the important frequencies, discard the ones your eyes or ears will not notice, and the file shrinks dramatically.
+  - A phone equalizer raises or lowers chosen ranges of frequency in the sound.
+  - An MRI scanner builds its picture from radio signals.
+  - A vibration analyzer names the failing bearing from the frequency of its vibration.
+  - JPEG pictures and MP3 sound keep the frequencies you notice and drop the rest.
 </Card>
 
 ## The Big Idea: Any Signal Is a Sum of Sines
 
-Joseph Fourier's insight, radical when he proposed it in 1807, was that any periodic signal $f(t)$ can be written as a sum of sines and cosines:
+In 1807 Joseph Fourier showed that any repeating signal can be built by adding sine and cosine waves, each of one pure frequency. The first wave, the **fundamental**, repeats as often as the signal. The others, the **harmonics**, repeat 2, 3, 4 and more times as often.
+
+In symbols, for a signal $f(t)$ that repeats every $T$ seconds:
 
 $$f(t) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \left[a_n \cos(n\omega_0 t) + b_n \sin(n\omega_0 t)\right]$$
 
-where $\omega_0 = 2\pi/T$ is the fundamental frequency and the coefficients $a_n$, $b_n$ tell you how much of each frequency is present.
+- $t$ is time in seconds, and $n$ is the number of the harmonic.
+- $\omega_0 = 2\pi/T$ is the fundamental frequency in radians per second ($1/T$ in hertz).
+- $a_n$ and $b_n$ are the amplitudes: how much of wave $n$ the signal contains, in the unit of the signal (volts, for example).
+- $a_0/2$ is the average value of the signal.
 
-This is not an approximation. Given enough terms, the sum converges exactly to the original signal. A square wave, a sawtooth, a triangle wave, even a single sharp spike: all can be built from smooth sine waves if you use enough of them.
+With enough terms, the sum comes as close to the signal as you want. Even a square wave, with its sharp corners, is a sum of smooth sine waves:
 
 ```text
-Original signal (square wave):
+Square wave:
      ___________
     |           |
     |           |
 ____|           |____________
 
-= Sum of odd harmonics:
+= sum of odd harmonics:
 
-~  sin(t)       (fundamental)
+   sin(t)       (fundamental)
 +  sin(3t)/3    (3rd harmonic)
 +  sin(5t)/5    (5th harmonic)
 +  sin(7t)/7    (7th harmonic)
@@ -65,12 +68,14 @@ ____|           |____________
 More terms = sharper corners
 ```
 
+A square wave that switches between $+1$ V and $-1$ V, 50 times a second, has sine waves at 50, 150 and 250 Hz and so on, with amplitudes $4/\pi = 1.27$ V, $1.27/3 = 0.42$ V and $1.27/5 = 0.25$ V. These amplitudes against frequency are the **spectrum** of the signal.
+
 ## Time Domain vs. Frequency Domain
 
 <InArticleAd />
 
 
-These are two ways of looking at the same signal. The **time domain** shows amplitude versus time: what you see on an oscilloscope. The **frequency domain** shows amplitude versus frequency: what you see on a spectrum analyzer. Neither view contains more information than the other. They are equivalent representations.
+These are two ways to look at the same signal. The **time domain** shows amplitude against time: what an oscilloscope draws. The **frequency domain** shows amplitude against frequency: what a spectrum analyzer draws. Neither view holds more information than the other.
 
 <CardGrid>
   <Card title="Time Domain" icon="document">
@@ -84,35 +89,38 @@ These are two ways of looking at the same signal. The **time domain** shows ampl
 
 ### Why Frequency Matters for Engineers
 
-A temperature sensor reading has two components:
-- **Low-frequency**: the actual temperature, changing slowly over minutes
-- **High-frequency**: electrical noise, changing rapidly over microseconds
+A temperature sensor reading has two parts:
 
-In the time domain, these are mixed together. In the frequency domain, they are separated. A low-pass filter that keeps low frequencies and blocks high frequencies extracts the real signal from the noise. You cannot design this filter without thinking in the frequency domain.
+- A low-frequency part: the real temperature, which changes slowly, over minutes.
+- A high-frequency part: electrical noise, which changes in microseconds.
+
+In the time domain the two are mixed together. In the frequency domain they sit far apart. A low-pass filter, which keeps low frequencies and reduces high ones, then separates the real signal from the noise. You cannot choose where that filter should cut without the frequency view.
 
 ## The Discrete Fourier Transform (DFT) and FFT
 
 <InArticleAd />
 
 
-Real signals are sampled at discrete times. The DFT takes $N$ time-domain samples and produces $N$ frequency-domain coefficients:
+A computer holds **samples**: readings taken at equal steps of time. The Discrete Fourier Transform (DFT) compares the samples with a sine wave of one frequency after another, and gives one number for each frequency that says how strongly they match:
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] \cdot e^{-j 2\pi kn/N}$$
 
-Each $X[k]$ is a complex number whose magnitude tells you the amplitude at frequency $k \cdot f_s/N$ and whose phase tells you the time shift.
+- $x[n]$ is sample number $n$, and $N$ is the number of samples.
+- $k$ numbers the frequency under test. It stands for the frequency $k \cdot f_s/N$, where $f_s$ is the sampling rate in samples per second (Hz).
+- $e^{-j 2\pi kn/N}$ writes a cosine and a sine wave together, with $j = \sqrt{-1}$, as in [complex numbers and phasors](/education/applied-mathematics/complex-numbers-and-phasors/).
 
-The **Fast Fourier Transform (FFT)** computes the same result as the DFT but in $O(N \log N)$ operations instead of $O(N^2)$. For $N = 1024$ samples, the FFT is about 100 times faster than the direct computation. This is what makes real-time spectral analysis possible on microcontrollers.
+Each $X[k]$ is a complex number. Its magnitude gives the amplitude at that frequency. Its angle gives the phase: the point of its cycle at which that sine wave starts.
 
-You do not need to understand the FFT algorithm (the Cooley-Tukey butterfly diagram) to use it effectively. What matters is understanding what goes in and what comes out.
+The **Fast Fourier Transform (FFT)** computes the same result faster: about $N \log_2 N$ multiplications in place of $N^2$. For $N = 1024$ that is 10,000 in place of 1,000,000, so a microcontroller can compute a spectrum in real time. You can use the FFT well without knowing how it works inside. What matters is what goes in and what comes out.
 
 ### What the FFT Output Means
 
-Given $N$ samples taken at sampling rate $f_s$:
+Given $N$ samples taken at the sampling rate $f_s$:
 
-- The FFT produces $N$ complex values
-- Frequencies range from $0$ to $f_s$, but only the first $N/2$ are unique (the rest are mirror images)
-- The frequency resolution is $\Delta f = f_s / N$
-- To resolve two close frequencies, you need a longer recording (more samples at the same rate)
+- The FFT gives $N$ complex values.
+- Only the first $N/2$ are useful. They cover the frequencies from $0$ to $f_s/2$, and the rest are a mirror image.
+- The step between one frequency and the next is the **frequency resolution**, $\Delta f = f_s / N$, which is 1 divided by the recording time. With $f_s = 1000$ Hz and $N = 500$ (0.5 s of data), $\Delta f = 1000 / 500 = 2$ Hz.
+- To separate two frequencies closer than $\Delta f$, record for longer. Faster sampling does not help.
 
 ### Python: Building a Signal and Finding Its Frequencies
 
@@ -141,6 +149,7 @@ freqs = np.fft.fftfreq(N, 1/fs)
 # Take only positive frequencies and compute magnitude
 pos_mask = freqs >= 0
 freqs_pos = freqs[pos_mask]
+# Multiplying by 2/N turns the raw sum into the amplitude of each sine wave
 magnitude = 2.0 / N * np.abs(fft_vals[pos_mask])
 
 # Plot
@@ -170,40 +179,41 @@ plt.tight_layout()
 plt.show()
 ```
 
-The noisy time-domain signal looks like a mess. The frequency-domain plot clearly shows two spikes at 50 Hz and 120 Hz, exactly the frequencies we put in. The noise, spread across all frequencies, appears as a low baseline. This is the power of Fourier analysis: it reveals structure hidden in noise.
+The plot against time shows no pattern. The spectrum shows two clear peaks, at 50 Hz and 120 Hz, the two frequencies we put in, with heights near 1.0 and 0.5. The noise is spread over all frequencies, so it appears as a low floor under the peaks.
 
 ## The Sampling Theorem (Nyquist)
 
 <InArticleAd />
 
 
-How fast do you need to sample a signal? The Nyquist-Shannon sampling theorem gives the answer: you must sample at least twice the highest frequency present in the signal.
+How fast must you sample a signal? The Nyquist-Shannon sampling theorem answers: more than twice as fast as the highest frequency in it.
 
-$$f_s \geq 2 f_{\max}$$
+$$f_s > 2 f_{\max}$$
 
-If your signal contains frequencies up to 100 Hz, you need at least 200 samples per second. If you sample slower than this, you get **aliasing**: high frequencies masquerade as low frequencies, and no amount of post-processing can fix it.
+Here $f_s$ is the sampling rate and $f_{\max}$ is the highest frequency in the signal, both in Hz. A signal with frequencies up to 100 Hz needs more than 200 samples per second. Half the sampling rate, $f_s/2$, is the **Nyquist frequency**: the highest frequency the samples can show.
+
+If you sample more slowly, you get **aliasing**: a high frequency appears in the data as a low frequency that is not there. No processing after sampling can repair it.
 
 ### Aliasing: What Goes Wrong
 
-Imagine a wheel spinning at 9 revolutions per second, filmed at 10 frames per second. The wheel appears to spin at 1 revolution per second. That is aliasing: undersampling causes a high frequency to appear as a lower frequency.
+A wheel turns 9 times a second and a camera films it at 10 frames a second. Between two frames the wheel makes nine tenths of a turn, which looks the same as one tenth of a turn backwards. On the film it turns slowly backwards, once a second. Sampling too slowly does the same:
 
 ```text
 True signal: 90 Hz sine wave
-Sampled at:  100 Hz (barely above Nyquist)
+Sampled at:  100 Hz (it needs more than 180 Hz)
 
-What you reconstruct: 10 Hz sine wave (alias!)
+What the samples show: a 10 Hz sine wave, inverted
 
-The samples land at the same points for both
-the 90 Hz and 10 Hz signals:
+The samples fit both waves:
 
-90 Hz:  /\/\/\/\/\/\/\/\/\/\  (fast oscillation)
-        *     *     *     *   (samples every 10 ms)
+90 Hz:  /\/\/\/\/\/\/\/\/\/\  (fast wave)
+        *     *     *     *   (one sample every 10 ms)
 
-10 Hz:  /          \          (slow oscillation)
-        *     *     *     *   (same sample values!)
+10 Hz:  /          \          (slow wave)
+        *     *     *     *   (the same sample values)
 ```
 
-The alias frequency is $|f_{\text{signal}} - n \cdot f_s|$ where $n$ is the nearest integer multiple of $f_s$.
+The false frequency is $f_{\text{alias}} = |f - n \cdot f_s|$, where $f$ is the true frequency and $n$ is the whole number nearest to $f / f_s$. Here $f / f_s = 90 / 100 = 0.9$, so $n = 1$ and $f_{\text{alias}} = |90 - 1 \times 100| = 10$ Hz.
 
 ### Python: Demonstrating Aliasing
 
@@ -236,8 +246,10 @@ for ax, fs, title in zip(axes, sample_rates, titles):
 
     # Show reconstructed (aliased) signal
     if fs < 2 * f_true:
-        f_alias = abs(f_true - fs)
-        alias_signal = np.sin(2 * np.pi * f_alias * t_fine)
+        f_fold = f_true - fs * round(f_true / fs)   # signed: -10 Hz here
+        f_alias = abs(f_fold)
+        # A negative folded frequency means the alias is inverted
+        alias_signal = np.sin(2 * np.pi * f_fold * t_fine)
         ax.plot(t_fine * 1000, alias_signal, 'g--', linewidth=2,
                 label=f'Alias: {f_alias} Hz')
 
@@ -257,11 +269,11 @@ plt.show()
 <InArticleAd />
 
 
-Since aliasing is irreversible once the signal is digitized, you must prevent it before sampling. An **anti-aliasing filter** is an analog low-pass filter placed before the ADC that removes all frequencies above $f_s/2$.
+Once the samples are taken, an alias cannot be told from a real signal, so you must stop it before sampling. An **anti-aliasing filter** is an analog low-pass filter placed before the ADC (the analog-to-digital converter, which takes the samples). It reduces the frequencies above $f_s/2$.
 
-Every properly designed data acquisition system has one. Without it, a high-frequency spike from a motor, a radio transmitter, or mains interference could alias into your measurement band and corrupt your data. You would see a slow oscillation in your data that does not physically exist.
+Without it, interference from a motor drive or a radio transmitter can alias into the range you measure, and you see a slow wave in your data that does not exist in the machine.
 
-This is why the sampling rate and the anti-aliasing filter must be designed together. If your ADC samples at 1 kHz, you need a low-pass filter with a cutoff well below 500 Hz. In practice, you oversample (use a higher sample rate than strictly necessary) so the filter does not need to be extremely sharp.
+So the sampling rate and the filter are chosen together. If the ADC samples at 1 kHz, the filter needs a cutoff well below 500 Hz. In practice you sample faster than strictly needed (oversampling), so that a simple, gradual filter is enough.
 
 ## Spectral Analysis Applications
 
@@ -272,28 +284,28 @@ This is why the sampling rate and the anti-aliasing filter must be designed toge
 <TabItem label="Vibration">
 ### Vibration Analysis
 
-A vibration sensor on a machine produces a time-domain signal. The FFT reveals which frequencies are present. Each frequency corresponds to a physical source:
+A vibration sensor on a machine gives a signal against time. The FFT shows which frequencies are in it, and each frequency has a physical source:
 
-- Shaft rotation speed
-- Bearing defects (specific frequency patterns)
-- Gear mesh frequency
-- Structural resonances
+- The speed of the shaft
+- A bearing defect (each kind of defect has its own frequency)
+- Gear teeth meeting (the gear mesh frequency)
+- A resonance of the structure
 
-By monitoring the spectrum over time, you can detect bearing wear or imbalance before the machine fails. This is the basis of predictive maintenance in industrial settings.
+If you watch the spectrum over weeks, a peak that grows shows bearing wear or imbalance before the machine fails. This is the basis of predictive maintenance.
 </TabItem>
 <TabItem label="Audio">
 ### Audio Analysis
 
-Speech and music are complex mixtures of frequencies. The FFT decomposes audio into its spectral content:
+Speech and music are mixtures of many frequencies. The FFT shows them:
 
-- Human speech: roughly 300 Hz to 3400 Hz (telephone bandwidth)
-- Music: 20 Hz to 20 kHz (full audible range)
-- A spectrogram (FFT computed on sliding windows) shows how the frequency content changes over time
+- Human speech: roughly 300 Hz to 3400 Hz (the range a telephone carries)
+- Music: 20 Hz to 20 kHz (the full range of hearing)
+- A spectrogram (an FFT repeated on one short piece of the recording after another) shows how the frequencies change with time
 </TabItem>
 <TabItem label="Electrical">
 ### Power Line Analysis
 
-Mains power should be a pure 50 Hz (or 60 Hz) sine wave. In practice, nonlinear loads (switch-mode power supplies, motor drives) inject harmonics: 100 Hz, 150 Hz, 200 Hz, and so on. The FFT measures the harmonic content, which is critical for power quality assessment. Total harmonic distortion (THD) is derived directly from the FFT magnitudes.
+Mains power should be a pure 50 Hz (or 60 Hz) sine wave. Loads such as switch-mode power supplies and motor drives distort it, which adds harmonics at 100 Hz, 150 Hz, 200 Hz and so on. The FFT measures the size of each harmonic. Total harmonic distortion (THD), the usual measure of power quality, is calculated from these sizes.
 </TabItem>
 </Tabs>
 
@@ -356,14 +368,16 @@ plt.show()
 <InArticleAd />
 
 
-The FFT assumes your signal is periodic with period equal to your recording length. If it is not (and it usually is not), the discontinuity at the edges creates spurious frequency content called **spectral leakage**. The spectrum shows broad skirts around each peak instead of sharp spikes.
+The FFT treats your recording as one cycle of a signal that repeats without end. If the recording does not hold a whole number of cycles, its end does not join its start, and the FFT sees a jump there. A jump needs many frequencies to build it, as the square wave showed, so one sine wave spreads into the frequencies beside it. This is **spectral leakage**: each peak becomes wide at its base.
 
-A **window function** tapers the signal to zero at both ends, reducing the discontinuity. Common windows:
+A **window function** brings the signal smoothly to zero at both ends, so the jump disappears. The cost is a wider peak (the main lobe). The smaller bumps beside it are the sidelobes. Common windows:
 
-- **Hanning** (Hann): good general-purpose choice
-- **Hamming**: slightly less sidelobe suppression but narrower main lobe
-- **Blackman**: excellent sidelobe suppression, wider main lobe
+- **Hanning** (Hann): a good choice for general use
+- **Hamming**: lower first sidelobe than Hann and the same main lobe width, but the far sidelobes fall away more slowly
+- **Blackman**: very low sidelobes, wider main lobe
 - **Rectangular** (no window): narrowest main lobe, worst leakage
+
+In the program below $\Delta f = 1000 / 256 = 3.9$ Hz, so the 47.3 Hz signal falls between two FFT frequencies (46.9 and 50.8 Hz) and leaks.
 
 ```python
 import numpy as np
@@ -436,7 +450,7 @@ plt.show()
 <InArticleAd />
 
 
-- Smith, S. W. (1997). *The Scientist and Engineer's Guide to Digital Signal Processing*. Free online: [dspguide.com](http://www.dspguide.com/). Chapters 8-12 cover the DFT and FFT beautifully.
+- Smith, S. W. (1997). *The Scientist and Engineer's Guide to Digital Signal Processing*. Free online: [dspguide.com](http://www.dspguide.com/). Chapters 8 to 12 cover the DFT and FFT.
 - Oppenheim, A. V. and Willsky, A. S. (1996). *Signals and Systems*. Prentice Hall.
 - 3Blue1Brown. *But what is the Fourier Transform? A visual introduction.* [youtube.com/watch?v=spUNpyF58BY](https://youtube.com/watch?v=spUNpyF58BY)
 

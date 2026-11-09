@@ -24,38 +24,23 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 
 
 
-Computers do not understand limits, continuity, or infinitesimals. They understand addition, subtraction, multiplication, and division, performed on finite-precision numbers, very fast. Numerical methods are the bridge between continuous mathematics and discrete computation. Every time you call `numpy.linalg.solve` or `scipy.integrate.odeint`, a numerical method is doing the real work underneath. This lesson shows you what those methods are, how they work, and when they break. #NumericalMethods #ScientificComputing #Engineering
+A simulation of a pump and a tank runs without any error message and prints a level that rises without limit. The equations were right. The step size was wrong, and the program could not know. A computer cannot do calculus. It can only add, subtract, multiply and divide numbers of limited precision. Numerical methods turn calculus into that arithmetic, and each has conditions under which its answer is wrong. This lesson shows you how the common methods work and when they fail. #NumericalMethods #ScientificComputing #Engineering
 
 <Card title="Where Numerical Methods Run" icon="star">
-  Numerical methods are not academic curiosities. They power the technology around you:
+  Numerical methods do the work inside much of the technology around you:
 
-  - **GPS.** Your phone solves nonlinear equations to triangulate your position from satellite distances.
-  - **Weather forecasts.** Supercomputers numerically integrate atmospheric equations over a 3D grid of the entire planet, millions of times per forecast.
-  - **Game physics.** Every bouncing ball, ragdoll animation, and vehicle collision in a video game uses an ODE solver (often RK4 or a variant).
-  - **Structural engineering.** Finite element analysis breaks a bridge or building into thousands of tiny elements, each governed by equations solved numerically.
-  - **Machine learning.** Gradient descent, the algorithm that trains neural networks, is essentially Newton's method applied to a loss function.
+  - A GPS receiver solves nonlinear equations to find its position.
+  - A video game moves every ball and vehicle with an ODE solver, often RK4.
+  - Structural analysis solves the equations of thousands of small elements of a bridge together.
 </Card>
 
 ## Root Finding: Where Does f(x) = 0?
 
-Many engineering problems reduce to finding where a function crosses zero. At what temperature does a material reach its yield stress? At what frequency does a circuit's gain equal 1? At what angle does a projectile land at a specific distance? These are all root-finding problems.
+A **root** of a function $f$ is a value of $x$ at which $f(x) = 0$. Many engineering questions become "find the root": at what frequency is the gain of a circuit equal to 1? Usually no formula gives the answer, so you search for it.
 
 ### Bisection Method: Slow but Bulletproof
 
-The bisection method is the simplest root-finding algorithm. It works like a guessing game:
-
-```mermaid
-flowchart TD
-    A[Start with interval a, b\nwhere f changes sign] --> B[Compute midpoint\nc = a + b / 2]
-    B --> C[Evaluate f at c]
-    C --> D{f c close to zero?}
-    D -- Yes --> E[Root found at c]
-    D -- No --> F{f a and f c\nopposite signs?}
-    F -- Yes --> G[Root in a, c\nset b = c]
-    F -- No --> H[Root in c, b\nset a = c]
-    G --> B
-    H --> B
-```
+The bisection method is the simplest search. It works like guessing a number when the only answer is "too high" or "too low": you always guess the middle, so each answer removes half of the range.
 
 <Steps>
 
@@ -71,7 +56,9 @@ flowchart TD
 
 </Steps>
 
-Each step cuts the interval in half. After $n$ steps, the interval is $1/2^n$ of the original. To get 10 decimal places of accuracy, you need about 34 steps (since $2^{34} \approx 10^{10}$). This is not fast, but it always works.
+Try $f(x) = x^3 - 2x - 5$ on $[2, 3]$: $f(2) = -1$ and $f(3) = 16$ have opposite signs. At the midpoint, $f(2.5) = 5.625$ is positive like $f(3)$, so the root is in $[2, 2.5]$. Then $f(2.25) = 1.89$, so it is in $[2, 2.25]$, and so on down to $x = 2.0946$.
+
+Each step cuts the interval in half. After $n$ steps, the interval is $1/2^n$ of the original. For 10 decimal places you need about 34 steps (since $2^{34} \approx 1.7 \times 10^{10}$). This is not fast, but it cannot fail.
 
 ```python
 import numpy as np
@@ -105,13 +92,17 @@ print(f"Verification: f({root:.6f}) = {f(root):.2e}")
 
 ### Newton's Method: Fast but Fragile
 
-Newton's method uses the derivative to make smarter guesses. At each step, it approximates the function by its tangent line and finds where that line crosses zero:
+Bisection uses only the sign of $f$. Newton's method also uses the slope, so it can aim. It replaces the curve by its tangent (the straight line with the same slope) at the present guess $x_n$, and takes the point where that line crosses zero as the next guess $x_{n+1}$:
 
 $$x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$$
 
-When it works, it converges quadratically: each step roughly doubles the number of correct digits. Where bisection needs 34 steps for 10 digits, Newton's method typically needs 5 or 6. Your calculator's square root button uses Newton's method internally, iterating $x_{n+1} = (x_n + S/x_n)/2$ until convergence.
+Here $f'(x_n)$ is the derivative: the slope of $f$ at $x_n$. For the same function, $f'(x) = 3x^2 - 2$. Start at $x_0 = 2$, where $f = -1$ and $f' = 10$:
 
-But Newton's method can fail. If the derivative is near zero, the step is enormous and the method shoots off to infinity. If the function is not smooth, it can cycle or diverge. And you need the derivative, which is not always available.
+$$x_1 = 2 - \frac{-1}{10} = 2.1$$
+
+A second step gives 2.09457, already correct to five digits. Near the root, each step roughly doubles the number of correct digits (quadratic convergence). Where bisection needs 34 steps for 10 digits, Newton's method usually needs 5 or 6.
+
+But Newton's method can fail. Where the slope is near zero, the tangent is almost flat and the next guess lands very far away. If the function is not smooth, the guesses can cycle or move away from the root. And you need the derivative, which you do not always have.
 
 ```python
 import numpy as np
@@ -156,41 +147,49 @@ print(f"Convergence history: {[f'{x:.8f}' for x in hist]}")
 | Requirements | $f(a) \cdot f(b) < 0$ | $f'(x)$ needed |
 | Best use | Safety-critical, unknown functions | Well-behaved functions, speed needed |
 
-A practical strategy: start with a few bisection steps to get close to the root, then switch to Newton's method for final precision.
+A practical plan uses both: a few bisection steps bring you close to the root, and Newton's method then gives the final digits.
 
 ## Numerical Integration: Computing Area Under Measured Data
 
 <InArticleAd />
 
 
-When you have a formula, you might find the antiderivative and integrate exactly. When you have measured data (sensor readings, experimental results), you integrate numerically.
+A flow meter gives litres per second, and you want the litres that passed. That total is an integral: the area under the curve of the readings against time. A sensor gives only points, not a formula, so you add up the area numerically.
 
 ### Trapezoidal Rule
 
-Approximate the curve between consecutive points as straight lines and add up the trapezoid areas:
+Join neighbouring points with straight lines. Under each line is a strip (a trapezoid) whose area is the average of its two heights times its width. Add the strips:
 
 $$\int_a^b f(x)\,dx \approx \sum_{i=0}^{N-1} \frac{f(x_i) + f(x_{i+1})}{2} \cdot \Delta x$$
 
-```text
-f(x)
-  |    .
-  |   /|\
-  |  / | \      .
-  | /  |  \    /|
-  |/   |   \  / |
-  +----+----+/--+--- x
-  a         c    b
+Here $f(x_i)$ is reading number $i$, $\Delta x$ is the step between readings, and $N$ is the number of strips.
 
-  Each trapezoid: area = (left height + right height) / 2 * width
+```text
+flow, L/s
+ |
+ |  3.0       *---* 3.0
+ |           /|   |
+ |          / |   |
+ |         /  |   |
+ |  2.0   *   |   |
+ |        | A | B |
+ |________|___|___|____ time
+          0   10  20 s
+
+A: average of 2.0 and 3.0, times 10 s = 25 L
+B: average of 3.0 and 3.0, times 10 s = 30 L
+Total: 55 L
 ```
 
 ### Simpson's Rule: Better for Smooth Functions
 
-Instead of straight lines between points, Simpson's rule fits parabolas through groups of three points:
+Straight lines cut the corners of a curve. Simpson's rule takes the points three at a time and fits a parabola (a smooth curved line) through each three:
 
 $$\int_a^b f(x)\,dx \approx \frac{\Delta x}{3}\sum_{i=0}^{N/2-1}\left[f(x_{2i}) + 4f(x_{2i+1}) + f(x_{2i+2})\right]$$
 
-Simpson's rule is exact for polynomials up to degree 3, while the trapezoidal rule is exact only for degree 1. For smooth functions, Simpson's rule converges much faster.
+In each group of three points, the middle point counts four times and the end points once. $N$ must be even.
+
+Simpson's rule is exact for polynomials up to degree 3, and the trapezoidal rule only for degree 1.
 
 ```python
 import numpy as np
@@ -226,26 +225,30 @@ for N in [4, 8, 16, 32, 64]:
           f"{abs(trap-exact):>12.2e}  {abs(simp-exact):>12.2e}")
 ```
 
-Notice how Simpson's error drops much faster than the trapezoidal error as $N$ increases. With just 16 intervals, Simpson's rule gives 8 digits of accuracy for this function.
+With 16 strips, Simpson's rule has an error of about $1.7 \times 10^{-5}$ for this function, and the trapezoidal rule about $6.4 \times 10^{-3}$.
 
 ## Interpolation: Estimating Between Measured Points
 
 <InArticleAd />
 
 
-You have calibration data at specific points but need values between them. Interpolation fills in the gaps.
+A thermistor table gives the resistance at 30 °C and at 40 °C, and your sensor is at 35 °C. Interpolation estimates a value between the points you have.
 
 ### Linear Interpolation
 
-The simplest approach: connect adjacent points with straight lines. Between points $(x_0, y_0)$ and $(x_1, y_1)$:
+The simplest way: join the two neighbouring points $(x_0, y_0)$ and $(x_1, y_1)$ with a straight line and read the value from the line.
 
 $$y = y_0 + \frac{y_1 - y_0}{x_1 - x_0}(x - x_0)$$
 
-This is fast and adequate when data points are close together. It introduces slope discontinuities at the data points, which can cause problems if you need to differentiate the interpolated function.
+For the thermistor, with 8057 Ω at 30 °C and 5327 Ω at 40 °C:
+
+$$y = 8057 + \frac{5327 - 8057}{40 - 30} \times (35 - 30) = 6692 \ \Omega$$
+
+This is fast, and good enough when the points are close together. But the real curve bends and the line does not.
 
 ### Cubic Spline Interpolation
 
-Fit a separate cubic polynomial between each pair of points, with the constraint that the function, its first derivative, and its second derivative are all continuous at the data points. The result is a smooth curve that passes through every data point.
+A cubic spline fits a separate polynomial of degree 3 between each pair of points, and makes neighbouring pieces meet with the same slope and the same bend. The result is one smooth curve through every data point. For the thermistor it gives 6531 Ω at 35 °C, lower than the straight line.
 
 ```python
 import numpy as np
@@ -287,19 +290,19 @@ print(f"Resistance at 35 C (spline): {cs(35):.0f} ohms")
 <InArticleAd />
 
 
-Interpolation passes through every data point. Curve fitting finds the best smooth curve that approximates noisy data, without trying to hit every point exactly.
+Interpolation passes through every data point. With noisy measurements that is wrong, because the curve would follow the noise. Curve fitting places a simple curve as close as possible to all the points, without passing exactly through them.
 
 ### Least Squares: The Workhorse
 
-Given a model $y = f(x; \mathbf{p})$ with parameters $\mathbf{p}$, find the parameters that minimize the sum of squared residuals:
+Choose a model: a formula $y = f(x; \mathbf{p})$ with a few adjustable numbers $\mathbf{p}$, the parameters. For each data point, the **residual** is the measured $y_i$ minus the value the model gives. Least squares finds the parameters that make the sum of the squared residuals, $S$, as small as possible:
 
 $$\text{minimize} \quad S = \sum_{i=1}^{N} \left[y_i - f(x_i; \mathbf{p})\right]^2$$
 
-If you have ever used Excel's LINEST function or added a trendline to a chart, you have used least squares fitting. It is the same algorithm.
-
-For a linear model $y = mx + b$, the least squares solution has a closed form:
+For a straight line $y = mx + b$, a formula gives the best slope $m$ and offset $b$ directly ($\bar{x}$ and $\bar{y}$ are the means of the data):
 
 $$m = \frac{N\sum x_i y_i - \sum x_i \sum y_i}{N\sum x_i^2 - (\sum x_i)^2}, \quad b = \bar{y} - m\bar{x}$$
+
+For a curved model the program searches from a first guess that you give (`p0` below). It also prints $R^2$, a score for the fit: 1 means the model passes through every point.
 
 ### Python: Linear and Nonlinear Curve Fitting
 
@@ -357,17 +360,23 @@ print(f"True parameters:   a=2.500, b=-0.300, c=0.500")
 <InArticleAd />
 
 
-Euler's method is simple but inaccurate. The fourth-order Runge-Kutta method (RK4) is the workhorse of ODE solving: it evaluates the derivative four times per step to get a much better estimate of where the solution goes next.
+An ordinary differential equation (ODE) gives the rate of change of a quantity: $\frac{dy}{dt} = f(t, y)$. A solver starts from a known value and moves forward in steps of time $h$. Euler's method, from the lesson on [differential equations](/education/applied-mathematics/differential-equations-real-systems/), follows the slope at the start of the step for the whole step, so every step lands a little wrong and the errors add up.
 
-For $\frac{dy}{dt} = f(t, y)$:
+The fourth-order Runge-Kutta method (RK4) measures the slope four times in each step ($k_1$ to $k_4$) and moves with a weighted average of the four. Here $t_n$ and $y_n$ are the present time and value:
 
 $$k_1 = f(t_n, y_n)$$
+
 $$k_2 = f\left(t_n + \frac{h}{2}, y_n + \frac{h}{2}k_1\right)$$
+
 $$k_3 = f\left(t_n + \frac{h}{2}, y_n + \frac{h}{2}k_2\right)$$
+
 $$k_4 = f(t_n + h, y_n + hk_3)$$
+
 $$y_{n+1} = y_n + \frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4)$$
 
-The four $k$ values sample the slope at the beginning, twice at the midpoint (using different estimates), and at the end. The weighted average gives fourth-order accuracy: halving the step size reduces error by a factor of 16.
+The slopes are taken at the start, twice in the middle and at the end of the step. Half the step size gives an error 16 times smaller (fourth-order accuracy).
+
+The program below tests both methods on a mass on a spring with a little friction, whose real swings become smaller with time.
 
 ```python
 import numpy as np
@@ -420,7 +429,9 @@ omega_n = np.sqrt(k_spring / m)
 zeta = b / (2 * np.sqrt(k_spring * m))
 omega_d = omega_n * np.sqrt(1 - zeta**2)
 t_exact = np.linspace(0, 15, 1000)
-x_exact = np.exp(-zeta * omega_n * t_exact) * np.cos(omega_d * t_exact)
+# released from rest at x = 1, so the solution has a sine term as well as the cosine
+x_exact = np.exp(-zeta * omega_n * t_exact) * (
+    np.cos(omega_d * t_exact) + (zeta * omega_n / omega_d) * np.sin(omega_d * t_exact))
 
 plt.figure(figsize=(10, 5))
 plt.plot(t_exact, x_exact, 'k-', linewidth=2, label='Exact')
@@ -435,18 +446,20 @@ plt.tight_layout()
 plt.show()
 ```
 
-Notice that with the same step size, RK4 tracks the exact solution closely while Euler drifts. RK4 does four function evaluations per step, but you can use a step size roughly 10 times larger for the same accuracy, making it faster overall.
+With the same step of 0.1 s, RK4 follows the true motion. Euler's swings grow to about 37 times their starting size in 15 s, although the real mass is coming to rest. For this system they grow with any step above 0.05 s. A step that is too large gives no error message, only a wrong answer.
+
+RK4 calculates four slopes in each step, but it can use a step roughly 10 times larger for the same accuracy, so it is faster overall.
 
 ## Floating-Point Gotchas
 
 <InArticleAd />
 
 
-Computers represent real numbers in floating point, which has finite precision. This creates subtle but important pitfalls.
+A computer stores a real number in a fixed number of binary digits (floating point), about 16 significant decimal digits in 64 bits. So most numbers are stored slightly wrong.
 
 ### Why 0.1 + 0.2 Is Not 0.3
 
-The number 0.1 has no exact representation in binary floating point, just as 1/3 has no exact representation in decimal. The computer stores the closest representable value:
+The number 0.1 cannot be written exactly in binary, just as 1/3 cannot be written exactly in decimal. The computer stores the nearest value it can:
 
 ```python
 print(f"0.1 + 0.2 = {0.1 + 0.2}")
@@ -460,24 +473,29 @@ print(f"math.isclose: {math.isclose(0.1 + 0.2, 0.3)}")
 
 ### Catastrophic Cancellation
 
-Subtracting two nearly equal numbers destroys precision. If $a = 1.000000001$ and $b = 1.000000000$, the difference $a - b = 0.000000001$ has only 1 significant digit, even though $a$ and $b$ each had 10.
+When you subtract two nearly equal numbers, the digits they share cancel and only the last, least certain digits remain. If $a = 1.000000001$ and $b = 1.000000000$, the difference $a - b = 0.000000001$ has only 1 significant digit, although $a$ and $b$ each had 10.
 
-This is why numerical differentiation ($f'(x) \approx [f(x+h) - f(x)]/h$) cannot use arbitrarily small $h$. Too large and the approximation is poor. Too small and cancellation destroys the result. There is an optimal $h \approx \sqrt{\epsilon} \cdot |x|$, where $\epsilon \approx 10^{-16}$ is machine epsilon for 64-bit floats.
+This limits numerical differentiation ($f'(x) \approx [f(x+h) - f(x)]/h$). If the step $h$ is too large, the estimate is rough. If it is too small, cancellation ruins the result. The best step is about $h \approx \sqrt{\epsilon} \cdot |x|$, where $\epsilon \approx 10^{-16}$ is machine epsilon, the smallest relative difference a 64-bit float can hold.
 
 ### When Integer Math Is Better on MCUs
 
-On a microcontroller without a floating-point unit, floating-point operations are emulated in software and can be 10 to 100 times slower than integer operations. For real-time control loops and sensor processing, **fixed-point arithmetic** (scaled integers) is often the right choice:
+A microcontroller (MCU) without a floating-point unit does floating-point operations in software, 10 to 100 times slower than integer operations. For fast control loops and sensor processing, **fixed-point arithmetic** is often the better choice: store the value as a whole number in a smaller unit (tenths of a degree, for example) and use only integer operations.
 
 ```python
+adc_reading = 1000  # example count from a 12-bit ADC (0 to 4095)
+
 # Floating-point temperature calculation
 temperature_float = adc_reading * 3.3 / 4096 * 100  # in degrees C
 
 # Fixed-point equivalent (all integer math, 10x precision)
-# Scale factor: multiply by 1000 to keep 3 decimal places
-temperature_fixed = adc_reading * 3300 // 4096 * 100 // 1000
+# Scale factor: work in tenths of a degree, so 805 means 80.5 C
+temperature_fixed = adc_reading * 3300 // 4096
+
+print(f"Float: {temperature_float:.3f} C")           # 80.566 C
+print(f"Fixed: {temperature_fixed} tenths of a C")   # 805
 ```
 
-The fixed-point version uses only integer multiplication and division, runs on any processor without a floating-point unit, and introduces no rounding error beyond the final truncation.
+The fixed-point version uses only integer multiplication and division, so it runs fast on any processor. Its only error is the final rounding down (less than $0.1 \, ^\circ\text{C}$ here). The product $4095 \times 3300$ does not fit in 16 bits (largest value 65,535), so use a 32-bit integer for it.
 
 ## Exercises
 

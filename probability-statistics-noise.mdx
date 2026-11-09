@@ -24,59 +24,64 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 
 
 
-Every sensor reading is a lie. Not a big lie, usually, but a lie nonetheless. The temperature is not exactly 23.7 degrees. The distance is not exactly 1.42 meters. Every measurement carries noise, tiny random errors that come from thermal fluctuations, electrical interference, quantization, and a dozen other sources you cannot eliminate. This lesson teaches you to live with noise, to quantify it, filter it, and state honestly how much you trust your numbers. #Probability #Statistics #SignalProcessing
+A cold room alarm sounds at night because one temperature reading in a thousand was 3 degrees too high. A report says 23.7 degrees when the sensor can only support "between 23.2 and 23.8". Both problems have one cause: every measurement carries noise, small random errors from the electronics and from interference, which you cannot remove completely. This lesson shows you how to measure noise, filter it, reject a false reading, and state honestly how far your number can be trusted. #Probability #Statistics #SignalProcessing
 
 ## Mean and Variance: What Are Your Numbers Telling You?
 
-You read a temperature sensor 100 times. You get 100 slightly different numbers. What is the temperature?
+You read a temperature sensor 7 times and get, in °C: 23.2, 23.8, 23.1, 23.6, 23.9, 23.4, 23.7. What is the temperature?
 
-The **mean** (average) is the simplest answer:
+The simplest answer is the **mean** (the average): add the readings and divide by how many there are.
 
 $$\bar{x} = \frac{1}{N}\sum_{i=1}^{N} x_i$$
 
-But the mean alone tells you nothing about the quality of your data. Did all 100 readings cluster tightly around 23.5, or did they scatter wildly from 20 to 27? That is what **variance** measures: the average squared deviation from the mean.
+Here $x_i$ is reading number $i$, $N$ is the number of readings, and $\bar{x}$ is the mean. For the 7 readings, $\bar{x} = 164.7 / 7 = 23.53$ °C.
+
+The mean does not say how good the data are: readings close to 23.5 and readings scattered from 20 to 27 can have the same mean. The **variance** measures the scatter. Take the distance of each reading from the mean (its deviation), square it, and average the squares:
 
 $$\sigma^2 = \frac{1}{N}\sum_{i=1}^{N} (x_i - \bar{x})^2$$
 
-The **standard deviation** $\sigma$ is the square root of variance. It has the same units as your data, which makes it more intuitive. If your temperature readings have a mean of 23.5 and a standard deviation of 0.3, that tells you most readings fall within about 0.3 degrees of the mean.
+The **standard deviation** $\sigma$ is the square root of the variance. It has the unit of the readings, and it is the typical distance of one reading from the mean. With a mean of 23.5 °C and a standard deviation of 0.3 °C, about two thirds of the readings lie within 0.3 °C of the mean.
 
 ### Why Variance Uses Squared Deviations
 
-Why not just average the deviations? Because positive and negative deviations cancel out. A dataset with values [20, 27] and another with [23, 24] both have the same mean (23.5), but the first has far more spread. Squaring the deviations makes them all positive and penalizes large deviations more heavily.
+Why not average the deviations themselves? Because positive and negative deviations cancel, and the result is always zero. The readings [20, 27] and [23, 24] both have a mean of 23.5, but the first pair is spread much more widely. Squaring makes every deviation positive, and gives large deviations more weight.
 
 ### Sample vs. Population
 
-When you compute variance from a sample (which is almost always), you divide by $N-1$ instead of $N$:
+In practice you have a sample: a few of all the readings the sensor could give. For a sample, divide by $N-1$ in place of $N$:
 
 $$s^2 = \frac{1}{N-1}\sum_{i=1}^{N} (x_i - \bar{x})^2$$
 
-The reason: your sample mean is already optimized to minimize the sum of squared deviations from itself. Dividing by $N$ underestimates the true variance. Dividing by $N-1$ corrects this bias. For large $N$, the difference is negligible. For small samples, it matters.
+The reason: the mean was calculated from the same readings, so it sits closer to them than the true value does. The deviations are a little too small, and dividing by $N-1$ corrects this. It matters for a small sample.
+
+For the 7 readings the squared deviations add up to 0.554, so $s = \sqrt{0.554 / 6} = 0.30$ °C.
 
 ## The Gaussian Distribution: Why It Shows Up Everywhere
 
 <InArticleAd />
 
 
-The bell curve, the normal distribution, the Gaussian: it is the most important probability distribution in engineering. If your temperature sensor noise is Gaussian with mean $\mu$ and standard deviation $\sigma$, the probability density is:
+Count many noisy readings and you nearly always find the same shape: most readings close to the mean, and fewer and fewer far from it, equally on both sides. This bell shape is the **Gaussian** (or normal) distribution. For noise with mean $\mu$ and standard deviation $\sigma$, its curve is:
 
 $$p(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)$$
 
-Why does the Gaussian show up everywhere? Because of the **Central Limit Theorem**: if you add up many small, independent random effects, the total is approximately Gaussian, regardless of how the individual effects are distributed. Sensor noise is the sum of thermal noise, amplifier noise, quantization error, and interference. Each is small, each is independent, and their sum is Gaussian. This is not a coincidence. It is a mathematical inevitability.
+Here $p(x)$ says how likely readings near the value $x$ are. The curve is highest at $x = \mu$, and $\sigma$ sets its width.
+
+The Gaussian is so common because of the **Central Limit Theorem**: when many small, independent random effects add together, the total is close to Gaussian, whatever the shape of each effect. Sensor noise is such a total: heat in the resistors, amplifier noise, the steps of the converter (quantization) and interference.
 
 ### The 68-95-99.7 Rule
 
 For a Gaussian distribution:
-- **68%** of readings fall within $\pm 1\sigma$ of the mean
-- **95%** of readings fall within $\pm 2\sigma$ of the mean
-- **99.7%** of readings fall within $\pm 3\sigma$ of the mean
 
-This gives you a practical way to spot problems. If a reading is more than $3\sigma$ from the mean, there is less than a 0.3% chance it is just noise. Something else is going on.
+- 68% of readings lie within $\pm 1\sigma$ of the mean
+- 95% of readings lie within $\pm 2\sigma$ of the mean
+- 99.7% of readings lie within $\pm 3\sigma$ of the mean
 
-Weather forecasts use this same thinking. When a forecast says "70% chance of rain," it means the model predicted rain in 7 out of 10 historically similar atmospheric conditions. It is not a guess; it is a probability derived from data.
+This gives a practical test. A reading more than $3\sigma$ from the mean comes from noise alone only 3 times in 1,000. It is more likely that something else has happened.
 
 ### Histograms: Seeing Your Distribution
 
-A histogram bins your data into ranges and counts how many readings fall in each bin. It is the visual form of a probability distribution.
+A histogram divides the range of your data into equal intervals (bins) and counts the readings in each one. It shows whether your own data really have the bell shape.
 
 ```python
 import numpy as np
@@ -122,45 +127,40 @@ plt.show()
 <InArticleAd />
 
 
-If each individual reading is noisy, why not average several consecutive readings? That is the **simple moving average (SMA)**: replace each reading with the average of itself and its neighbors.
+One reading is noisy, but the noise in the next reading is different, so in an average of several readings much of the noise cancels. The **simple moving average (SMA)** uses this: it replaces each reading with the average of the newest $M$ readings.
 
 $$\text{SMA}_k = \frac{1}{M}\sum_{i=0}^{M-1} x_{k-i}$$
 
-where $M$ is the window size. A window of 10 averages the last 10 readings. The noise goes down by a factor of $\sqrt{M}$, so a window of 100 reduces noise by a factor of 10.
+Here $x_k$ is the newest reading, $x_{k-1}$ the one before it, and $M$ is the window size. If the noise in each reading is independent of the others, the noise falls by a factor of $\sqrt{M}$: a window of 100 makes it 10 times smaller, not 100 times.
 
 ### The Trade-off: Smoothing vs. Lag
 
-There is no free lunch. A larger window gives smoother output but introduces **lag**. The averaged value responds slowly to real changes. If the temperature jumps suddenly, a 100-point moving average takes about 100 samples to catch up. This is the fundamental trade-off in all filtering: noise reduction costs response time.
+A larger window gives a smoother output, but the output follows a real change late. This delay is called **lag**. If the temperature jumps, a 100-point moving average needs 100 new readings before it shows the full jump. Every filter has this trade-off: less noise costs a slower response.
 
 ```text
-Raw signal:        ....../\./\.../\....\./\../\.....
-                          ^
-                      real change happens here
+Real value:      ________
+                         |__________________
 
-Moving average:    ............./~~~~~\...............
-                                ^
-                      filter responds here (delayed)
+Moving average:  ________
+                         \
+                          \
+                           \________________
+                         |<->|
+                          lag: M readings
 ```
 
 ### Exponential Moving Average: A Better Trade-off
 
-The **exponential moving average (EMA)** gives more weight to recent readings and less to old ones. Instead of a flat window, it uses exponentially decaying weights:
+The **exponential moving average (EMA)** gives the newest reading the most weight and older readings less and less. Each new output is a mix of the newest reading and the previous output:
 
 $$\text{EMA}_k = \alpha \cdot x_k + (1 - \alpha) \cdot \text{EMA}_{k-1}$$
 
-where $\alpha$ is between 0 and 1. A small $\alpha$ (like 0.05) gives heavy smoothing. A large $\alpha$ (like 0.5) tracks changes quickly but smooths less.
+The number $\alpha$, between 0 and 1, is the share given to the newest reading. A small $\alpha$ (0.05) smooths strongly and follows slowly. A large $\alpha$ (0.5) follows quickly and smooths less. Two rules of thumb:
 
-The EMA is beautiful for embedded systems: you only need to store one value (the previous EMA), and the computation is a single multiply-add. No buffer of past readings needed.
+- An EMA smooths about as much as an SMA with a window of $M = 2/\alpha - 1$. For $\alpha = 0.1$ that is 19 readings.
+- After a sudden change, the EMA covers about 63% of the change in $1/\alpha$ readings and about 95% in $3/\alpha$ readings.
 
-Your phone's step counter uses a similar statistical filter. The accelerometer signal contains walking vibrations mixed with random hand movements, and the filter distinguishes the rhythmic pattern of steps from everything else.
-
-### Weighted Moving Average
-
-A generalization: give different weights to different readings in the window. A common choice is the **triangular** or **linear** weighting, where the most recent reading gets the most weight:
-
-$$\text{WMA}_k = \frac{\sum_{i=0}^{M-1} w_i \cdot x_{k-i}}{\sum_{i=0}^{M-1} w_i}$$
-
-with $w_i = M - i$. This is a middle ground between SMA (equal weights) and EMA (exponential weights).
+The EMA suits a microcontroller: it stores one value (the previous output) and needs no buffer of past readings.
 
 ### Python: Comparing Filters
 
@@ -210,13 +210,20 @@ plt.show()
 <InArticleAd />
 
 
-Saying "the temperature is 23.5 degrees" sounds precise. But is it? A proper measurement report says: "the temperature is 23.5 plus or minus 0.3 degrees C (95% confidence)." That means: if we repeated this measurement procedure many times, 95% of the intervals we construct would contain the true temperature.
+"The temperature is 23.5 degrees" sounds exact, but it hides how good the number is. An honest report says: "23.5 °C plus or minus 0.3 °C (95% confidence)". This range is a **confidence interval**. It means: if you repeated the whole measurement many times, 95% of the intervals you built this way would contain the true temperature.
 
-For Gaussian data, the 95% confidence interval for the mean is:
+Two spreads are easy to confuse:
+
+- $s$ is the scatter of single readings. More readings do not make it smaller.
+- $s/\sqrt{N}$ is the uncertainty of the mean of $N$ readings, called the **standard error**. It does become smaller as $N$ grows.
+
+For Gaussian data, the 95% confidence interval is the mean plus or minus 1.96 standard errors:
 
 $$\bar{x} \pm 1.96 \cdot \frac{s}{\sqrt{N}}$$
 
-Notice the $\sqrt{N}$ in the denominator. Take 4 times as many readings, and the confidence interval shrinks by half. This is the fundamental law of averaging: uncertainty decreases as $1/\sqrt{N}$.
+With $s = 0.4$ °C and $N = 50$ readings: $1.96 \times 0.4 / \sqrt{50} = 0.11$ °C.
+
+Because of the $\sqrt{N}$, 4 times as many readings make the interval only half as wide. And averaging removes only random noise: a sensor that reads 1 °C too high still reads 1 °C too high after any number of readings.
 
 ```python
 import numpy as np
@@ -241,9 +248,10 @@ print(f"Range: [{mean - ci_95:.2f}, {mean + ci_95:.2f}] C")
 
 ### When to Use t-distribution Instead
 
-For small sample sizes (roughly $N < 30$), the Gaussian approximation is optimistic. Use the Student's t-distribution instead, which has heavier tails to account for the uncertainty in estimating $\sigma$ from few data points. Python's `scipy.stats.t` handles this automatically:
+With few readings (roughly $N < 30$), $s$ itself is uncertain, and the factor 1.96 gives an interval that is too narrow. The Student's t-distribution gives a larger factor. For the 7 readings at the start of this lesson it is 2.45, so the interval is $23.53 \pm 2.45 \times 0.30 / \sqrt{7} = 23.53 \pm 0.28$ °C. Python's `scipy.stats.t` finds the factor for you:
 
 ```python
+import numpy as np
 from scipy import stats
 
 # For small samples, use t-distribution
@@ -263,19 +271,26 @@ print(f"95% CI (t-distribution): [{ci[0]:.2f}, {ci[1]:.2f}] C")
 <InArticleAd />
 
 
-Not all bad readings are noise. Sometimes a sensor glitches. A wire comes loose. A cosmic ray flips a bit. These produce outliers: readings that are far from the expected value.
+Not every bad reading is noise. A loose wire or an error on the data line gives an **outlier**: a reading far from all the others, which is not part of the bell shape. If it stays in the data it pulls the mean away and can trip an alarm.
 
 ### The 3-sigma Rule
 
-The simplest outlier test: if a reading is more than $3\sigma$ from the mean, flag it. For Gaussian noise, this happens by chance less than 0.3% of the time.
+The simplest test: mark a reading as an outlier if it is more than $3\sigma$ from the mean.
 
 ### Median Absolute Deviation (MAD)
 
-The mean and standard deviation are themselves sensitive to outliers. One massive spike pulls the mean toward it and inflates $\sigma$. A more robust approach uses the **median** (middle value, immune to outliers) and the **MAD**:
+The 3-sigma rule has a weakness: the outlier is inside the mean and the $\sigma$ that judge it. A large spike pulls the mean toward itself and makes $\sigma$ larger, so it can pass its own test.
+
+A safer test uses the **median**: the middle value when the readings are put in order. A spike, however large, hardly moves it. The scatter is measured the same way, by the **MAD**: the median of the distances from the median.
 
 $$\text{MAD} = \text{median}(|x_i - \text{median}(x)|)$$
 
-Flag readings where $|x_i - \text{median}| > 3 \times 1.4826 \times \text{MAD}$. The factor 1.4826 makes MAD consistent with standard deviation for Gaussian data.
+Mark a reading as an outlier if $|x_i - \text{median}| > 3 \times 1.4826 \times \text{MAD}$. The factor 1.4826 makes the MAD equal to the standard deviation for Gaussian data.
+
+Take five readings: 25.1, 24.8, 25.3, 40.0, 24.9.
+
+- 3-sigma: the mean is 28.02 and $\sigma$ is 5.99, so the limit is $3 \times 5.99 = 17.98$. The reading 40.0 is only 11.98 from the mean, so it is not marked.
+- MAD: the median is 25.1. The distances from it are 0, 0.3, 0.2, 14.9 and 0.2, and their median is 0.2. The limit is $3 \times 1.4826 \times 0.2 = 0.89$. The reading 40.0 is 14.9 away, so it is marked.
 
 ```python
 import numpy as np
@@ -341,7 +356,7 @@ print(f"Actual outliers: {len(outlier_idx)}")
 <InArticleAd />
 
 
-In practice, you combine these techniques into a pipeline: acquire data, detect and remove outliers, filter the remaining data, compute statistics, and report with uncertainty.
+In practice you use these methods in a fixed order. An outlier must be removed before the filter, or the filter spreads it over many readings.
 
 ```mermaid
 flowchart TD
@@ -353,13 +368,13 @@ flowchart TD
 
 <Steps>
 
-1. **Acquire** raw sensor readings (buffer of N samples)
+1. **Acquire** raw sensor readings (buffer of $N$ samples)
 
 2. **Detect outliers** using MAD and remove them
 
-3. **Filter** the cleaned data with an EMA or moving average
+3. **Filter** the cleaned data with an EMA or moving average to get a smooth live value
 
-4. **Compute** mean and standard deviation of the filtered data
+4. **Compute** mean and standard deviation of the cleaned data (not the filtered data: filtering makes neighboring values depend on each other, so the standard error formula would give an interval that is too narrow)
 
 5. **Report** the measurement with a confidence interval
 
@@ -389,10 +404,12 @@ def sensor_pipeline(raw_readings, alpha_ema=0.1, confidence=0.95):
     for i in range(1, len(clean)):
         filtered[i] = alpha_ema * clean[i] + (1 - alpha_ema) * filtered[i-1]
 
-    # Step 3: Statistics
-    n = len(filtered)
-    mean = np.mean(filtered)
-    std = np.std(filtered, ddof=1)
+    # Step 3: Statistics on the cleaned (unfiltered) readings.
+    # The EMA output is correlated from sample to sample, so it must
+    # not be used for the standard error.
+    n = len(clean)
+    mean = np.mean(clean)
+    std = np.std(clean, ddof=1)
     se = std / np.sqrt(n)
 
     # Step 4: Confidence interval
@@ -404,6 +421,7 @@ def sensor_pipeline(raw_readings, alpha_ema=0.1, confidence=0.95):
         'mean': mean,
         'std': std,
         'ci': ci,
+        'latest_filtered': filtered[-1],
         'confidence': confidence,
         'n_original': len(data),
         'n_outliers': removed,

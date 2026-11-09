@@ -24,34 +24,41 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 
 
 
-A farmer asks three experts how to increase milk production. The agronomist suggests better feed. The psychologist proposes stress reduction. The physicist begins: "Consider a spherical cow in a vacuum..." This old joke captures something real about how science works. The physicist is not being lazy. She is being strategic. She is asking: what details actually matter for this question, and what can I safely throw away? #AppliedMath #Modeling #Engineering
+A team spends a month on a detailed simulation of a battery-powered sensor. The first unit in the field stops after a third of the predicted time, because one early assumption was wrong. Ten minutes with a pencil would have shown it. Physicists have an old phrase for the pencil method: "consider a spherical cow". It means: keep only the details that matter for the question, and remove the rest on purpose. This lesson shows how to make a quick estimate, how to build the simplest model that answers a question, and how to see when that model is no longer true. #AppliedMath #Modeling #Engineering
 
 ## Why We Simplify
 
-Every system in nature is, in some sense, infinitely complex. A cup of coffee cooling on your desk involves fluid convection, radiative heat transfer, evaporation from the surface, conduction through the ceramic, and the ambient air currents in the room. If you tried to model all of that from first principles, you would spend months and still miss something.
+Every real system has more detail than anyone can calculate. A cup of coffee cooling on your desk loses heat in at least four ways:
+
+- the liquid moves inside the cup and carries heat to the surface (convection)
+- the hot surface sends heat out as infrared light (radiation)
+- water leaves the surface as vapor and takes heat with it (evaporation)
+- heat passes through the wall of the mug (conduction)
+
+To calculate all of that would take months, and something would still be missing.
 
 So you make a choice: what matters for my question?
 
-If you just want to know roughly when the coffee will be cool enough to drink, most of those details are noise. You can treat the coffee as a single temperature that decreases toward room temperature at a rate proportional to the temperature difference. That is Newton's law of cooling, and it is a "spherical cow" model. It ignores almost everything about the real physics. And it works remarkably well.
+If you only want to know when the coffee is cool enough to drink, most of those details do not change the answer. You can treat the coffee as one temperature that falls toward room temperature, quickly when the coffee is much hotter than the room and slowly when it is only a little hotter. That is Newton's law of cooling, and it is a "spherical cow" model. It ignores almost all of the real physics, and its answer is close enough to use.
 
-George Box, the statistician, said it best: **"All models are wrong, but some are useful."**
+The statistician George Box said: **"All models are wrong, but some are useful."**
 
-The goal of modeling is not truth. It is usefulness. You are building a tool to answer a specific question, and the best tool is the simplest one that gives you a good enough answer.
+The goal of a model is not truth. It is a useful answer to one question, and the best model is the simplest one whose answer is good enough.
 
 ### From "Laws" to "Models"
 
-Scientists used to talk about "laws of nature" as if they were absolute truths carved into the universe. Newton's laws. Ohm's law. The law of gravity. Today, we are more careful. Newton's laws turned out to be a special case of Einstein's relativity. Ohm's law breaks down in semiconductors. Every "law" is really a model with a domain of validity, a range of conditions where it works well enough.
+Newton's laws, Ohm's law and the law of gravity sound like absolute truths. They are not. Newton's laws fail near the speed of light. Ohm's law fails in a diode. Every "law" is a model with a domain of validity: a range of conditions where it works well enough.
 
-This is not a weakness. It is the entire point. A model that works for your conditions is all you need.
+A model that works for your conditions is all you need.
 
 ## Fermi Estimation: The Art of the Quick Answer
 
 <InArticleAd />
 
 
-Enrico Fermi was famous for asking questions that seemed impossible to answer: How many piano tuners are there in Chicago? He did not look this up. He estimated it, step by step, from things he already knew.
+The physicist Enrico Fermi liked questions that seem impossible to answer without looking them up, such as: how many piano tuners work in Chicago? He estimated the answer, step by step, from things he already knew.
 
-Here is how Fermi estimation works. You break the question into smaller questions you can estimate, multiply the pieces together, and arrive at an answer that is usually within a factor of 2 or 3 of the real number. That is often good enough.
+A Fermi estimate breaks one hard question into small questions you can guess, then multiplies the pieces. The result is usually within a factor of 2 or 3 of the real number: between a half and three times. That is often good enough.
 
 ### Example: Piano Tuners in Chicago
 
@@ -63,40 +70,43 @@ Here is how Fermi estimation works. You break the question into smaller question
 
 2. **How many households?**
 
-   Average household size is about 2.5 people. So roughly 1.2 million households.
+   About 2.5 people live in one household. 3,000,000 ÷ 2.5 = 1,200,000 households.
 
 3. **What fraction own a piano?**
 
-   Maybe 1 in 20 households. That gives 60,000 pianos.
+   Maybe 1 household in 20. 1,200,000 ÷ 20 = 60,000 pianos.
 
 4. **How often is a piano tuned?**
 
-   About once a year.
+   About once a year. So 60,000 tunings a year.
 
-5. **How many pianos can one tuner service per day?**
+5. **How many pianos can one tuner service per year?**
 
-   A tuning takes about 2 hours including travel. So about 4 pianos per day, 5 days a week, 50 weeks a year. That is 1,000 pianos per tuner per year.
+   A tuning takes about 2 hours with travel, so 4 pianos a day. 4 a day × 5 days × 50 weeks = 1,000 pianos a year.
 
 6. **How many tuners?**
 
-   60,000 pianos divided by 1,000 per tuner = about 60 piano tuners.
+   60,000 tunings ÷ 1,000 per tuner = about 60 piano tuners.
 
 </Steps>
 
-The actual number is somewhere around 100. Our estimate of 60 is within a factor of 2. That is the power of Fermi estimation: you do not need precise data. You need the right structure.
+The actual number is somewhere around 100. Our estimate of 60 is within a factor of 2, and no step used precise data. The structure did the work.
 
-Try these yourself: How much water does your city use per day? (Start with population, estimate liters per person for drinking, cooking, bathing, and toilets.) How many cars are on the highway right now? (Estimate the length of highway, average spacing between cars, and the number of lanes.) The same structure works every time.
+Try the same structure on two more questions:
+
+- How much water does your city use per day? Start with the population and the liters one person uses for drinking, cooking, washing and the toilet.
+- How many cars are on one highway now? Start with its length, the number of lanes and the usual gap between cars.
 
 ### Why Engineers Need This Skill
 
-Before you spend a week building a simulation, spend five minutes estimating the answer. If your simulation says there should be 10,000 piano tuners, you know something went wrong. Fermi estimates provide sanity checks, and they train you to think in terms of orders of magnitude, which is how engineers think about most things.
+Before you spend a week on a simulation, spend five minutes on an estimate. If the simulation then says 10,000 piano tuners, you know that something is wrong in it. An estimate also trains you to think in orders of magnitude: is the answer nearer 10, 100 or 1,000?
 
 ## The Modeling Cycle
 
 <InArticleAd />
 
 
-Building a useful model is not a one-shot process. It is a cycle that you repeat until the model is good enough for your purpose.
+A useful model is rarely right the first time. You build it in a cycle, and you repeat the cycle until the model is good enough for your purpose.
 
 ```mermaid
 flowchart TD
@@ -126,66 +136,73 @@ flowchart TD
 
 </Steps>
 
-The key insight is step 6: you only add complexity when the simple model fails. You never start with the most complex model. You start simple and build up.
+Step 6 carries the main rule: add complexity only when the simple model fails. You never start with the most complex model.
 
 ## Worked Example: A Cooling Cup of Coffee
 
 <InArticleAd />
 
 
-Let us walk through the modeling cycle with a concrete problem.
+Here is the modeling cycle on one real problem.
 
 ### The Question
 
-You pour a cup of coffee at 90 degrees C. The room is at 22 degrees C. How long until the coffee reaches 50 degrees C (drinkable temperature)?
+You pour a cup of coffee at 90 °C. The room is at 22 °C. How long until the coffee reaches 50 °C, a temperature you can drink?
 
 ### Step 1: Observe
 
-The coffee is hot. The room is cooler. Heat flows from hot to cold. The coffee will cool down over time, approaching room temperature.
+The coffee is hot and the room is cooler, so heat flows from the coffee to the room. The coffee cools toward room temperature and stops there.
 
 ### Step 2: Simplify
 
-We treat the coffee as having a single uniform temperature (ignore the fact that the surface cools faster than the center). We ignore evaporation, radiation, and conduction through the mug. We assume the room temperature stays constant.
+We give the coffee one temperature for the whole cup, although the surface is really a little cooler than the center. We ignore evaporation, radiation and conduction through the mug as separate effects. We assume the room stays at 22 °C.
 
 ### Step 3: Formulate
 
-Newton's law of cooling says that the rate of cooling is proportional to the temperature difference between the object and its surroundings:
+Newton's law of cooling says: the coffee cools fastest when it is far above room temperature, and the cooling rate falls in proportion as the difference shrinks. Half the difference gives half the rate.
 
 $$\frac{dT}{dt} = -k(T - T_{\text{env}})$$
 
 where:
-- $T$ is the coffee temperature
+- $T$ is the coffee temperature in °C, and $t$ is the time in minutes
+- $\frac{dT}{dt}$ is the rate at which the temperature changes, in °C per minute
 - $T_{\text{env}} = 22°\text{C}$ is the room temperature
-- $k$ is the cooling constant (depends on the mug, the amount of coffee, etc.)
-- The minus sign means the temperature decreases when $T > T_{\text{env}}$
+- $k$ is the cooling constant, in 1/min. It holds everything we ignored: the mug, the amount of coffee, the air
+- The minus sign means the temperature falls when $T > T_{\text{env}}$
 
 ### Step 4: Solve
 
-This is a separable first-order ODE. The solution is:
+This is a differential equation: an equation that contains a rate of change. The lesson on [differential equations](/education/applied-mathematics/differential-equations-real-systems/) shows how to solve it. Here we take the solution as given:
 
 $$T(t) = T_{\text{env}} + (T_0 - T_{\text{env}}) \, e^{-kt}$$
 
-Plugging in $T_0 = 90°\text{C}$ and $T_{\text{env}} = 22°\text{C}$:
+$T_0$ is the temperature at the start. The factor $e^{-kt}$ is 1 at $t = 0$ and falls toward 0 as time passes, so the temperature starts at $T_0$ and ends at $T_{\text{env}}$. With $T_0 = 90°\text{C}$ and $T_{\text{env}} = 22°\text{C}$, the difference at the start is $90 - 22 = 68$:
 
 $$T(t) = 22 + 68 \, e^{-kt}$$
 
-We need to find $k$. If we measure the temperature after, say, 5 minutes and find it is 75 degrees C:
+One number is still unknown: $k$. No table gives it for your mug, so we measure. Suppose the coffee is at 75 °C after 5 minutes:
 
 $$75 = 22 + 68 \, e^{-5k}$$
+
+Subtract 22 from both sides, then divide by 68:
+
 $$53 = 68 \, e^{-5k}$$
-$$e^{-5k} = 0.779$$
+$$e^{-5k} = \frac{53}{68} = 0.779$$
+
+The natural logarithm $\ln$ undoes $e$, so $-5k = \ln(0.779)$:
+
 $$k = -\frac{\ln(0.779)}{5} = 0.050 \, \text{min}^{-1}$$
 
-Now we can find when $T = 50°\text{C}$:
+Now the same three moves give the time when $T = 50°\text{C}$:
 
 $$50 = 22 + 68 \, e^{-0.050t}$$
 $$28 = 68 \, e^{-0.050t}$$
-$$e^{-0.050t} = 0.412$$
+$$e^{-0.050t} = \frac{28}{68} = 0.412$$
 $$t = -\frac{\ln(0.412)}{0.050} \approx 17.7 \, \text{minutes}$$
 
 ### Step 5: Validate
 
-Is 18 minutes reasonable? If you have ever left a cup of coffee on your desk, you know it cools noticeably in 5 minutes and is lukewarm in about 20 minutes. Our answer passes the sanity check.
+Is 18 minutes reasonable? A cup left on a desk is clearly cooler after 5 minutes and only warm after about 20, so the answer agrees with experience. A better check is one more measurement at 18 minutes.
 
 ### Python Implementation
 
@@ -205,6 +222,7 @@ t = np.linspace(0, 60, 200)
 T = T_env + (T_0 - T_env) * np.exp(-k * t)
 
 # Find when T = 50 C
+# (np.log is the natural logarithm, ln)
 t_drinkable = -np.log((50 - T_env) / (T_0 - T_env)) / k
 print(f"Coffee reaches 50 C at t = {t_drinkable:.1f} minutes")
 
@@ -227,15 +245,15 @@ plt.show()
 <InArticleAd />
 
 
-Here is a modeling problem every embedded engineer faces: how long will a battery last?
+The second example is a question every battery-powered device raises.
 
 ### The Question
 
-You have a sensor node powered by a 3000 mAh battery. The sensor wakes up every 60 seconds, takes a reading for 2 seconds (drawing 25 mA), then sleeps (drawing 10 uA). How many days will the battery last?
+A sensor node runs from a 3000 mAh battery. A capacity of 3000 mAh (milliamp-hours) means the battery can give 3000 mA for one hour, or 1 mA for 3000 hours. Every 60 seconds the node wakes, takes a reading for 2 seconds at 25 mA, then sleeps at $10 \, \mu\text{A}$, which is 0.010 mA. How many days will the battery last?
 
 ### The Model
 
-This is a weighted average problem. The device spends most of its time asleep, so the average current is dominated by the sleep current, plus a small contribution from the active periods.
+The current is not steady, so we need its average over one cycle. Each current counts in proportion to the time it flows.
 
 ```text
       Active (2s)       Sleep (58s)
@@ -245,27 +263,29 @@ This is a weighted average problem. The device spends most of its time asleep, s
     |<----------- 60 second cycle ------->|
 ```
 
-The duty cycle is $D = 2/60 = 0.0333$ (3.33%).
+The duty cycle $D$ is the fraction of the time the node is awake: $D = 2/60 = 0.0333$ (3.33%). The node sleeps for the other fraction, $1 - D = 0.9667$.
 
-The average current is:
+The average current is the active current times its fraction of the time, plus the sleep current times its fraction:
 
 $$I_{\text{avg}} = D \cdot I_{\text{active}} + (1 - D) \cdot I_{\text{sleep}}$$
 
 $$I_{\text{avg}} = 0.0333 \times 25 + 0.9667 \times 0.010 = 0.833 + 0.010 = 0.843 \, \text{mA}$$
 
-Battery life:
+Look at the two parts. The node sleeps for 97% of the time, but the 2 seconds awake use 0.833 of the 0.843 mA: 99% of the charge. With these values the sleep current hardly matters, and a model that ignores it is wrong by only 1%.
 
-$$t = \frac{C}{I_{\text{avg}}} = \frac{3000 \, \text{mAh}}{0.843 \, \text{mA}} = 3560 \, \text{hours} \approx 148 \, \text{days}$$
+Battery life is the capacity $C$ divided by the average current:
+
+$$t = \frac{C}{I_{\text{avg}}} = \frac{3000 \, \text{mAh}}{0.843 \, \text{mA}} = 3559 \, \text{hours} \approx 148 \, \text{days}$$
 
 ### Step 6: Refine
 
-That estimate assumes ideal conditions. In reality:
+That estimate assumes ideal conditions. A real battery gives less:
 - Battery capacity decreases at low temperatures
-- Self-discharge removes about 2-3% per month for lithium cells
-- Voltage droop means the last 10-15% of capacity is often unusable
-- The sensor might occasionally need longer active periods (transmitting data, retrying failed communications)
+- Self-discharge removes about 2-3% per month for lithium cells, even with nothing connected
+- The voltage falls as the cell empties, so the electronics stop before the last 10-15% of the capacity is used
+- The sensor sometimes stays awake longer, to send data or to repeat a failed transmission
 
-A conservative estimate would derate by 20-30%, giving roughly 100 to 120 days. That is still useful information for system design.
+A careful estimate takes 20-30% off, which gives about 100 to 120 days. That is enough to choose a battery and a wake interval.
 
 ```python
 # Battery life calculation
@@ -294,7 +314,7 @@ print(f"Conservative (80%): {life_days*0.80:.0f} days")
 <InArticleAd />
 
 
-The hardest judgment call in modeling is knowing when to stop simplifying. Here are some guidelines.
+The hardest decision in modeling is how much to leave out. These are the usual signs.
 
 <CardGrid>
   <Card title="Keep It Simple When..." icon="approve-check">
@@ -314,7 +334,7 @@ The hardest judgment call in modeling is knowing when to stop simplifying. Here 
   </Card>
 </CardGrid>
 
-The modeling cycle gives you a systematic way to navigate this. Start simple. Check against reality. Add complexity only where the simple model fails.
+The battery example shows the third and fourth lines of each card. At a 60 second cycle the sleep current is a 1% correction, so you can ignore it. Wake the node once an hour and the sleep current takes 42% of the charge: the "correction" is now as large as the main effect, and the simple model fails.
 
 ## Common Model Types in Engineering
 
@@ -325,7 +345,7 @@ The modeling cycle gives you a systematic way to navigate this. Start simple. Ch
   <TabItem label="Lumped Parameter">
     ### Lumped Parameter Models
 
-    Treat a distributed system as a single point. The cooling coffee example is a lumped model: the entire cup has one temperature. This works when internal gradients are small compared to the overall temperature difference.
+    Treat an object that has size as a single point with one value. The cooling coffee example is a lumped model: the whole cup has one temperature. This works when the temperature differences inside the object are small compared to the difference between the object and its surroundings.
 
     **Examples:**
     - A resistor as a single value $R$
@@ -337,10 +357,10 @@ The modeling cycle gives you a systematic way to navigate this. Start simple. Ch
   <TabItem label="Linear">
     ### Linear Models
 
-    Assume the output is proportional to the input. Ohm's law ($V = IR$), Hooke's law ($F = kx$), and small-signal amplifier models are all linear. Linear models are fantastically useful because you can add solutions together (superposition) and use the entire toolbox of linear algebra.
+    Assume the output is proportional to the input: twice the input gives twice the output. Ohm's law ($V = IR$) and Hooke's law for a spring ($F = kx$) are linear. Linear models are easy to work with because you can solve for each input alone and add the results (superposition), and because the methods of linear algebra apply.
 
     **Examples:**
-    - Small-signal transistor models
+    - A transistor amplifier for small signals
     - Spring-mass systems at small displacement
     - Signal processing filters
     - Beam deflection under moderate loads
@@ -349,7 +369,7 @@ The modeling cycle gives you a systematic way to navigate this. Start simple. Ch
   <TabItem label="Empirical">
     ### Empirical Models
 
-    Sometimes you do not have a physical theory. You have data. Fit a curve to the data and use it for prediction. This is perfectly valid engineering. The danger is extrapolating beyond the range of your data.
+    Sometimes you have no physical theory, only measurements. Fit a curve to the data and use the curve to predict. This is sound engineering inside the range you measured. The danger is to use the curve outside that range, where nothing supports it.
 
     **Examples:**
     - Semiconductor device characterization curves
@@ -364,13 +384,11 @@ The modeling cycle gives you a systematic way to navigate this. Start simple. Ch
 <InArticleAd />
 
 
-The spherical cow is not a joke about physicists being out of touch. It is a statement about the power of abstraction. When you simplify a cow to a sphere, you lose the legs, the spots, and the personality. But you gain the ability to calculate its thermal properties, its drag coefficient, and its moment of inertia. You trade detail for understanding.
+When you replace a cow by a sphere, you lose the legs and the spots. In return you can calculate how fast it loses heat. You give up detail to get an answer.
 
-Every equation in this course is a spherical cow of some kind. Newton's law of cooling ignores convection currents. The ideal gas law ignores molecular interactions. Circuit models ignore quantum effects. They all work, within their domain of validity, because the simplifications they make do not matter for the questions they answer.
+Every equation in this course is a spherical cow of some kind. Newton's law of cooling ignores the movement of the liquid. The ideal gas law ignores the forces between molecules. They work inside their domain of validity, because what they leave out does not change the answer to the question asked.
 
-Learning to simplify, and knowing when your simplification breaks, is the most important skill in applied mathematics. It is not something you learn from a formula. It is something you develop through practice, by building models, testing them, and refining them until they work well enough.
-
-The rest of this course will give you the mathematical tools for that process: calculus, linear algebra, complex numbers, differential equations, and more. But the philosophy starts here, with the spherical cow. Start simple. Check against reality. Add complexity only when you need it.
+The other lessons of this course give the mathematical tools for building models, starting with [calculus](/education/applied-mathematics/calculus-for-engineers/). The rule stays the same in all of them: start simple, check against reality, and add complexity only when the check fails.
 
 
 

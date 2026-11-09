@@ -24,32 +24,30 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 
 
 
-A differential equation is a statement about rates. "The rate at which this capacitor charges depends on how much charge it already has." "The rate at which this spring oscillates depends on how far it has been stretched." "The rate at which your coffee cools depends on how much hotter it is than the room." These are not abstract mathematical constructs. They are descriptions of how the physical world actually works. #DifferentialEquations #Engineering #Modeling
+You move a temperature probe from cold water to hot water and read it after two seconds. The reading is many degrees too low, because the probe is still warming. How long must you wait? The answer comes from a differential equation: a statement about rates, such as "a capacitor charges more slowly as it fills". Most physical laws are statements of this kind, and this lesson turns them into predictions. #DifferentialEquations #Engineering #Modeling
 
 ## The Core Idea
 
-An ordinary differential equation (ODE) relates a function to its own derivatives. The simplest useful form:
+An ordinary differential equation (ODE) is an equation that contains a quantity and its own rate of change. The simplest useful form:
 
 $$\frac{dy}{dt} = f(y, t)$$
 
-This says: the rate of change of $y$ at any moment depends on the current value of $y$ and possibly on time $t$. If you know where you are right now and you know the rule for how fast things change, you can figure out where you will be next.
-
-That is the entire concept. Everything else is technique.
+This says: the rate of change of $y$ is given by a rule $f$ that uses the present value of $y$ and perhaps the time $t$. If you know where you are now and how fast things change, you can work out where you will be next.
 
 ### First-Order: One Rate, One Variable
 
-A **first-order** ODE involves only the first derivative. These describe systems with one energy storage element: a capacitor charging, a tank draining, a body cooling.
+A **first-order** ODE contains only the first derivative. It describes a system that stores energy in one place: a capacitor charging, a tank draining, a body cooling.
 
 ### Second-Order: Oscillation Becomes Possible
 
-A **second-order** ODE involves the second derivative. These describe systems with two energy storage mechanisms: a spring that stores potential energy and a mass that stores kinetic energy, or an LC circuit where energy bounces between the inductor and capacitor. Second-order systems can oscillate. First-order systems cannot.
+A **second-order** ODE contains the second derivative, the rate of change of the rate. It describes a system that stores energy in two ways and passes it back and forth: a spring with a mass, or a capacitor with an inductor (a coil). Second-order systems can oscillate. First-order systems cannot.
 
 ## The RC Circuit: A First-Order System
 
 <InArticleAd />
 
 
-The most important first-order ODE in electronics. A resistor $R$ in series with a capacitor $C$, driven by a voltage source $V_{\text{in}}$.
+The most common first-order ODE in electronics: a resistor $R$ in series with a capacitor $C$, driven by a voltage source $V_{\text{in}}$. Think of a tank filled from a reservoir through a narrow pipe. The capacitor voltage $V_C$ is the level in the tank and the resistor is the pipe. As the level nears the reservoir level, the flow slows.
 
 ```text
         R
@@ -60,43 +58,46 @@ The most important first-order ODE in electronics. A resistor $R$ in series with
   GND -----------+
 ```
 
-Kirchhoff's voltage law gives:
+The source voltage is shared between the resistor and the capacitor (Kirchhoff's voltage law). With a current $i$:
 
 $$V_{\text{in}} = R \cdot i + V_C$$
 
-The current through the capacitor is $i = C \frac{dV_C}{dt}$. Substituting:
+The current into a capacitor is its capacitance times the rate at which its voltage rises: $i = C \frac{dV_C}{dt}$. Put that in place of $i$:
 
 $$V_{\text{in}} = RC \frac{dV_C}{dt} + V_C$$
 
-Rearranging:
+Move $V_C$ to the left and divide by $RC$:
 
 $$\frac{dV_C}{dt} = \frac{V_{\text{in}} - V_C}{RC}$$
 
-This is the standard first-order ODE. The rate of change of $V_C$ is proportional to the difference between the input and the current value. The product $\tau = RC$ is the **time constant**: the characteristic time scale of the system.
+In words: the voltage rises at a rate proportional to the gap between the input and the capacitor. The product $\tau = RC$ (tau) is the **time constant**. With $R$ in ohms and $C$ in farads, $\tau$ is in seconds.
 
 ### The Solution
 
-If $V_{\text{in}}$ is a constant (step input) and the capacitor starts at $V_C(0) = 0$:
+If $V_{\text{in}}$ is switched on and stays constant (a step input), and the capacitor starts empty:
 
 $$V_C(t) = V_{\text{in}}\left(1 - e^{-t/\tau}\right)$$
 
-After one time constant ($t = \tau$), the capacitor has charged to about 63% of $V_{\text{in}}$. After $5\tau$, it is within 1% of fully charged.
+Take $R = 10 \, \text{k}\Omega$, $C = 100 \, \mu\text{F}$ and $V_{\text{in}} = 5 \, \text{V}$. Then $\tau = 10{,}000 \times 0.0001 = 1 \, \text{s}$.
+
+- After one time constant, $t = 1 \, \text{s}$: $V_C = 5 \times (1 - e^{-1}) = 5 \times 0.632 = 3.16 \, \text{V}$, 63% of the input.
+- After five, $t = 5 \, \text{s}$: $V_C = 5 \times (1 - e^{-5}) = 4.97 \, \text{V}$, within 1% of full.
 
 ### Why This Matters Everywhere
 
-The RC equation is not just about capacitors. Any system where the rate of approach to equilibrium is proportional to the distance from equilibrium follows this same equation. A thermocouple responding to a temperature change. A sensor settling to a new value. A tank filling through a pipe. The math is identical; only the physical variables change.
+Anything that approaches its final value at a rate proportional to the remaining gap follows this equation: a temperature probe in hot water, a tank filling through a pipe. Only the names of the variables change.
 
 <CardGrid>
   <Card title="RC Circuit" icon="setting">
-    $\tau = RC$. Voltage approaches input exponentially. Governs filter cutoff frequency.
+    $\tau = RC$. The voltage approaches the input. Sets the cutoff frequency of a filter.
   </Card>
 
   <Card title="Thermal System" icon="star">
-    $\tau = mc/hA$. Temperature approaches ambient. Governs sensor response time.
+    $\tau = mc/(hA)$: mass times specific heat, over heat transfer coefficient times area. Sets the response time of a sensor.
   </Card>
 
   <Card title="Fluid Tank" icon="puzzle">
-    $\tau = A/a\sqrt{2g/h}$. Level approaches equilibrium. Governs flow dynamics.
+    $\tau = (A/a)\sqrt{2h/g}$ (linearized about level $h$). The level approaches its balance point.
   </Card>
 </CardGrid>
 
@@ -109,13 +110,11 @@ Newton observed that a hot object cools at a rate proportional to the temperatur
 
 $$\frac{dT}{dt} = -k(T - T_{\text{ambient}})$$
 
-This is the same structure as the RC circuit. The solution is the same shape:
+This is the RC structure again: a rate proportional to a gap. So the solution has the same shape, with $T_0$ the starting temperature:
 
 $$T(t) = T_{\text{ambient}} + (T_0 - T_{\text{ambient}})e^{-kt}$$
 
-The constant $k$ depends on the thermal properties: surface area, material, air circulation. A ceramic mug cools faster than a vacuum flask because $k$ is larger.
-
-The interest on your savings account follows this same exponential equation, just growing instead of decaying. Compound interest is $A(t) = A_0 \, e^{rt}$, the same mathematical structure as a charging capacitor. The constants differ, but the equation is identical.
+The constant $k$, in 1/min, depends on the surface area, the material and the air movement, and $1/k$ is the time constant. A ceramic mug with $k = 0.025$ has $\tau = 40$ minutes.
 
 ```python
 import numpy as np
@@ -154,11 +153,11 @@ plt.show()
 <InArticleAd />
 
 
-Attach a mass $m$ to a spring with stiffness $k$. Pull it and release. Newton's second law gives:
+Attach a mass $m$ (in kg) to a spring with stiffness $k$ (in N/m). Pull it a distance $x$ and release. Newton's second law, force equals mass times acceleration, gives:
 
 $$m\ddot{x} + b\dot{x} + kx = F(t)$$
 
-where $b$ is the damping coefficient (friction) and $F(t)$ is an external force. The dots are shorthand: $\dot{x} = dx/dt$ and $\ddot{x} = d^2x/dt^2$.
+where $b$ is the damping coefficient (friction, in N·s/m) and $F(t)$ is an external force. The dots are shorthand: $\dot{x} = dx/dt$ is the velocity and $\ddot{x} = d^2x/dt^2$ is the acceleration.
 
 ```text
   Wall
@@ -169,21 +168,23 @@ where $b$ is the damping coefficient (friction) and $F(t)$ is an external force.
   |~~~~~~~~~~~~~ damper b (friction)
 ```
 
-Your car's suspension is exactly this system. The spring supports the car's weight, the shock absorber provides damping, and the car body is the mass. Too little damping (worn shocks) means a bouncy ride. Too much damping means a harsh ride that transmits every bump. The manufacturer tunes the suspension to be slightly underdamped for a comfortable balance of smoothness and responsiveness.
+A car suspension is this system. The body is the mass, the spring carries its weight, and the shock absorber gives the damping. With too little damping (worn shock absorbers) the car bounces several times after a bump. With too much, every bump passes hard into the body.
 
-This is the second-order ODE that governs vibration in mechanical systems, oscillation in electrical circuits, and resonance in acoustic systems. The three terms represent:
+The three terms are:
 
 - $m\ddot{x}$: inertia (mass resists acceleration)
 - $b\dot{x}$: damping (friction opposes velocity)
-- $kx$: restoring force (spring pulls back toward equilibrium)
+- $kx$: restoring force (the spring pulls back toward the rest position)
 
 ### Natural Frequency and Damping Ratio
 
-The two key parameters are:
+Two combinations of $m$, $b$ and $k$ decide how the system moves:
 
 $$\omega_n = \sqrt{\frac{k}{m}}, \quad \zeta = \frac{b}{2\sqrt{km}}$$
 
-The **natural frequency** $\omega_n$ tells you how fast the system wants to oscillate. The **damping ratio** $\zeta$ tells you how quickly oscillations die out.
+The **natural frequency** $\omega_n$ (omega), in radians per second, is how fast the system oscillates with no damping. Divide by $2\pi$ for Hz. The **damping ratio** $\zeta$ (zeta) has no unit and tells you how quickly the oscillations die out.
+
+For $m = 1 \, \text{kg}$, $k = 10 \, \text{N/m}$ and $b = 0.5 \, \text{N} \cdot \text{s/m}$: $\omega_n = \sqrt{10/1} = 3.16 \, \text{rad/s}$ (0.50 Hz) and $\zeta = 0.5 / (2\sqrt{10 \times 1}) = 0.079$, far below 1, so this mass swings many times before it stops.
 
 <Tabs>
 <TabItem label="Underdamped">
@@ -191,13 +192,13 @@ When $\zeta < 1$: the system oscillates with exponentially decaying amplitude. M
 
 $$x(t) = A e^{-\zeta\omega_n t}\cos(\omega_d t + \phi)$$
 
-where $\omega_d = \omega_n\sqrt{1 - \zeta^2}$ is the damped frequency.
+where $\omega_d = \omega_n\sqrt{1 - \zeta^2}$ is the damped frequency, and $A$ and $\phi$ are fixed by the starting position and speed.
 </TabItem>
 <TabItem label="Critically damped">
-When $\zeta = 1$: the system returns to equilibrium as fast as possible without oscillating. This is the ideal for many instruments: fast response, no ringing. Critically damped systems are hard to achieve in practice because $\zeta$ must be tuned precisely.
+When $\zeta = 1$: the system returns to rest as fast as possible without oscillating. Many instruments aim for this: a fast response with no ringing.
 </TabItem>
 <TabItem label="Overdamped">
-When $\zeta > 1$: the system returns to equilibrium without oscillating, but slowly. A heavy door closer is overdamped: it shuts without bouncing, but takes its time.
+When $\zeta > 1$: the system returns to rest without oscillating, but slowly. A heavy door closer is overdamped: the door shuts without bouncing, and takes several seconds.
 </TabItem>
 </Tabs>
 
@@ -250,9 +251,9 @@ plt.show()
 <InArticleAd />
 
 
-Most differential equations have no closed-form solution. The RC circuit and spring-mass system are special because their solutions can be written as exponentials and sines. In practice, you solve ODEs numerically.
+Most differential equations have no solution that can be written as a formula. A computer solves them in small steps of time.
 
-The simplest numerical method is **Euler's method**. The idea is direct:
+The simplest way to do this is **Euler's method**:
 
 <Steps>
 
@@ -268,7 +269,14 @@ The simplest numerical method is **Euler's method**. The idea is direct:
 
 $$y_{n+1} = y_n + f(y_n, t_n) \cdot \Delta t$$
 
-That is it. You are walking along the solution curve by following the tangent line for a small step, then recalculating the slope.
+You follow the slope for one small step, as if it stayed constant, then calculate the slope again.
+
+Two steps by hand for the RC circuit above ($\tau = 1 \, \text{s}$, $V_{\text{in}} = 5 \, \text{V}$), with $\Delta t = 0.1 \, \text{s}$:
+
+- Start: $V = 0$. Slope $= (5 - 0)/1 = 5 \, \text{V/s}$. New value: $0 + 5 \times 0.1 = 0.5 \, \text{V}$.
+- Next: $V = 0.5$. Slope $= (5 - 0.5)/1 = 4.5 \, \text{V/s}$. New value: $0.5 + 4.5 \times 0.1 = 0.95 \, \text{V}$.
+
+The exact values are 0.476 V and 0.906 V. Euler is a little high, because the real slope falls during each step.
 
 ### Euler's Method for the RC Circuit
 
@@ -318,14 +326,12 @@ print(f"At t=tau: exact={V_in*(1-np.exp(-1)):.3f}V, "
 
 ### Converting Second-Order to First-Order
 
-Euler's method handles first-order ODEs directly. To solve the spring-mass system (second-order), convert it into two first-order equations:
-
-Let $v = \dot{x}$ (velocity). Then:
+Euler's method works on first-order ODEs. To solve the spring-mass system (second-order), write it as two first-order equations. Give the velocity its own name, $v = \dot{x}$. Then:
 
 $$\dot{x} = v$$
 $$\dot{v} = \frac{1}{m}(F - bv - kx)$$
 
-Now you have two coupled first-order ODEs, which Euler's method can handle by updating both $x$ and $v$ at each step.
+The second line is the spring-mass equation solved for the acceleration. Each equation needs the other one's variable (they are coupled), so Euler's method updates both $x$ and $v$ at each step.
 
 ### Euler's Method for the Spring-Mass System
 
@@ -375,11 +381,11 @@ plt.show()
 
 ### When Euler's Method Fails
 
-Euler's method is simple but not always reliable. Two common problems:
+Euler's method is simple, but it has two common problems.
 
-**Instability.** If the time step $\Delta t$ is too large relative to the system's time constant, the solution blows up. For the RC circuit, you need $\Delta t < 2\tau$ for stability. For stiff systems (systems with very fast and very slow dynamics), the required step size can be impractically small.
+**Instability.** For the RC circuit, each Euler step multiplies the remaining gap by $(1 - \Delta t/\tau)$. With a small step this factor is just below 1 and the gap shrinks smoothly. With $\Delta t$ larger than $\tau$ the factor is negative: the result jumps past the input and swings from side to side. With $\Delta t$ larger than $2\tau$ every step lands further away, and the result grows without limit although the real circuit is calm. So you need $\Delta t < 2\tau$ for stability, and a much smaller step for accuracy. Stiff systems, which have very fast and very slow parts together, can need steps too small to be practical.
 
-**Drift.** Euler's method accumulates error over time. For the spring-mass system, it slowly adds energy: the oscillation amplitude grows instead of staying constant or decaying. Better methods like the Runge-Kutta method (covered in the Numerical Methods lesson) fix this.
+**Drift.** Euler's method adds a small error at each step. For the spring-mass system it slowly adds energy: with no damping the swings grow when they should stay constant, and with damping they die out too slowly. Better methods such as Runge-Kutta, covered in the lesson on [numerical methods](/education/applied-mathematics/numerical-methods-computation/), fix this.
 
 ```python
 import numpy as np
@@ -422,36 +428,33 @@ plt.show()
 <InArticleAd />
 
 
-Differential equations are the bridge between physical laws and predictions. The process:
+A differential equation turns a physical law into a prediction. The process:
 
 <Steps>
 
-1. **Identify** the physical laws governing the system (Newton's law, Kirchhoff's law, conservation of energy)
+1. **Identify** the physical laws that apply (Newton's law, Kirchhoff's law, conservation of energy)
 
-2. **Write** the governing equation as an ODE
+2. **Write** the law as an ODE
 
-3. **Identify** the parameters ($R$, $C$, $m$, $k$, $b$)
+3. **Find** the values of the parameters ($R$, $C$, $m$, $k$, $b$)
 
-4. **Solve** analytically if possible, numerically if not
+4. **Solve** with a formula if one exists, numerically if not
 
-5. **Validate** by comparing predictions to measured data
+5. **Validate** by comparing the predictions to measured data
 
 </Steps>
-
-This is exactly the workflow used in the Modeling and Simulation course, where these techniques are applied to mechanical, electrical, and thermal systems in detail.
-
 ## Exercises
 
 <InArticleAd />
 
 
-1. **RC time constant.** An RC circuit has $R = 47\,k\Omega$ and $C = 10\,\mu F$. What is the time constant? If $V_{\text{in}} = 3.3\,V$ and the capacitor starts discharged, how long until $V_C$ reaches 3.0 V?
+1. **RC time constant.** An RC circuit has $R = 47\,\text{k}\Omega$ and $C = 10\,\mu\text{F}$. What is the time constant? If $V_{\text{in}} = 3.3\,\text{V}$ and the capacitor starts discharged, how long until $V_C$ reaches $3.0\,\text{V}$?
 
 2. **Cooling experiment.** Measure the temperature of a cup of hot water every minute for 30 minutes. Fit Newton's cooling law to your data to find $k$. How well does the exponential model match?
 
-3. **Step size sensitivity.** Solve the RC circuit with Euler's method using $\Delta t = 0.001\tau$, $0.01\tau$, $0.1\tau$, $0.5\tau$, and $1.5\tau$. Plot all solutions on the same graph. At what step size does the error become unacceptable? At what step size does the solution become unstable?
+3. **Step size sensitivity.** Solve the RC circuit with Euler's method using $\Delta t = 0.001\tau$, $0.01\tau$, $0.1\tau$, $0.5\tau$, $1.5\tau$, and $2.5\tau$. Plot all solutions on the same graph. At what step size does the error become unacceptable? At what step size does the solution become unstable?
 
-4. **Damped oscillator.** Use Euler's method to simulate a spring-mass system with $m = 0.5\,kg$, $k = 20\,N/m$, and three different damping values: $b = 0$, $b = 2$, $b = 10$. What is $\zeta$ in each case? How do the time histories differ?
+4. **Damped oscillator.** Use Euler's method to simulate a spring-mass system with $m = 0.5\,\text{kg}$, $k = 20\,\text{N/m}$, and three different damping values: $b = 0$, $b = 2$, $b = 10$. What is $\zeta$ in each case? How do the time histories differ?
 
 5. **Coupled systems.** Two RC circuits in series (the output of the first feeds the input of the second). Write the system of two coupled first-order ODEs and solve numerically. How does the response differ from a single RC circuit?
 

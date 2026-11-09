@@ -24,29 +24,33 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 
 
 
-You want your room at 22 degrees. The heater runs, the temperature rises, and when it reaches 22 you turn the heater off. But by the time the room responds, it has overshot to 24. So you wait, it drops, undershoots to 20, and you turn the heater on again. This oscillation is what happens when feedback is done badly. Done well, feedback is the single most powerful idea in engineering: it lets imprecise components produce precise results, and it lets simple systems handle complex, unpredictable environments. #ControlSystems #PID #FeedbackControl
+You want your room at 22 degrees. The heater runs, and at 22 you switch it off. But the room responds slowly, and the temperature goes on to 24. You wait, it falls to 20, and you switch the heater on again. The room never rests at 22. This is feedback done badly. Done well, feedback holds a temperature, a speed or a level steady with cheap, imprecise parts, through disturbances that nobody predicted. This lesson builds the standard controller, PID, one term at a time, and shows where a loop stops being stable. #ControlSystems #PID #FeedbackControl
 
 ## Open-Loop vs. Closed-Loop Control
 
-**Open-loop control** sets the input and hopes for the best. You set the heater to 50% power because you calculated that should maintain 22 degrees. If the window is open, if the sun comes out, if someone leaves the door ajar, the temperature drifts and the controller does nothing about it.
-
-**Closed-loop control** measures the output and adjusts the input to correct errors. It does not need to know about the window or the sun. It sees that the temperature is too low and increases the heater power. It sees the temperature is too high and decreases it. The feedback loop makes the system self-correcting.
+**Open-loop control** sets the input and does not check the result. You set the heater to 50% power because you calculated that this holds 22 degrees. If someone opens a window or the sun comes out, the temperature moves away and the controller does nothing about it.
 
 ```text
-Open-loop:
-  Desired temp --> [Controller] --> [Heater] --> Room temp
-  (no feedback, no correction)
+Open loop: no measurement, no correction
 
-Closed-loop:
-  Desired temp -->(+)-->[Controller]-->[Heater]-->[Room]--+-- Room temp
-                   ^                                       |
-                   |          error = desired - actual      |
-                   +----------[Sensor]<--------------------+
+ Desired
+ temp --->[Controller]--->[Heater]---> Room temp
 ```
 
-The closed-loop diagram is the most important diagram in control engineering. Every feedback system, from a thermostat to a self-driving car, follows this structure.
+**Closed-loop control** measures the output and changes the input to correct what it sees. It does not need to know about the window or the sun. If the room is too cold it raises the heater power, and if the room is too warm it lowers it. The measurement that returns to the controller is the **feedback**.
 
-Cruise control in your car is a textbook example: it measures your speed (sensor), compares it to the speed you set (setpoint), and adjusts the throttle (output) to minimize the difference. Your body works the same way: the hypothalamus measures your core temperature, and if it deviates from 37 degrees C, it triggers sweating (too hot) or shivering (too cold) to bring it back.
+```text
+Closed loop: the sensor returns the result
+
+ Desired
+ temp    error
+ -->(+)----->[Controller]-->[Heater]-->[Room]--+--> Room
+     ^ -                                       |    temp
+     |                                         |
+     +--------------[Sensor]<------------------+
+```
+
+Every feedback system has this structure. The cruise control of a car measures the speed (sensor), compares it with the speed you set (setpoint), and moves the throttle (output) to make the difference smaller.
 
 ## The Error Signal
 
@@ -57,24 +61,26 @@ The **error** is the difference between what you want (the **setpoint** or **ref
 
 $$e(t) = r(t) - y(t)$$
 
-where $r(t)$ is the reference and $y(t)$ is the output. The controller's job is to drive $e(t)$ toward zero. Everything else is details about how to do that effectively.
+Here $t$ is time, $r(t)$ is the setpoint and $y(t)$ is the measured output, all in the unit of the thing you control (°C for the room). A positive error means the room is too cold. The task of every controller is to bring $e(t)$ to zero. The controllers below differ only in how they do it.
 
 ## Proportional Control: The Simplest Controller
 
 <InArticleAd />
 
 
-The most obvious controller: make the control effort proportional to the error.
+The simplest rule: the further the output is from the setpoint, the harder the controller pushes.
 
 $$u(t) = K_p \cdot e(t)$$
 
-If the temperature is 2 degrees below the setpoint, apply twice as much heat as when it is 1 degree below. The constant $K_p$ is the **proportional gain**.
+Here $u(t)$ is the controller output (in this lesson, heater power in percent) and $K_p$ is the **proportional gain** (percent of power for each °C of error). With $K_p = 15$, an error of 1 °C gives 15% power.
 
 ### Why P-Only Control Has Steady-State Error
 
-Proportional control has a fundamental limitation. The controller output is $u = K_p \cdot e$. For the heater to produce any heat, the error must be nonzero. The system settles to a state where the error is just large enough to generate the control effort needed to balance the heat losses. This permanent offset is called **steady-state error** (or **droop**).
+P-only control cannot hold the setpoint exactly. At zero error the output is zero, so the heater is off and the room cools. The room settles where the error is just large enough to give the power that replaces the heat it loses. This lasting gap is called **steady-state error** (or **droop**).
 
-Increasing $K_p$ reduces the steady-state error (because less error is needed to produce the same effort) but makes the system more aggressive, leading to oscillation and instability.
+The room simulated below stands in outside air at 15 °C and needs 20% heater power to stay at 25 °C. With $K_p = 15$ it settles at 23.8 °C. There the error is 1.18 °C, the power is $15 \times 1.18 = 17.6$%, and 17.6% is exactly what the room needs to stay at 23.8 °C.
+
+A higher $K_p$ makes the gap smaller (the room settles at 22.1 °C with $K_p = 5$ and at 24.6 °C with $K_p = 50$) but never zero. And when the thing you control (the **plant**) answers late, a high gain makes the loop oscillate (swing back and forth) and then become unstable.
 
 ```python
 import numpy as np
@@ -124,24 +130,26 @@ plt.tight_layout()
 plt.show()
 ```
 
-Notice: none of the P-only responses reach the setpoint exactly. The gap is the steady-state error.
+None of the three curves reaches the setpoint. The gap that remains is the steady-state error.
 
 ## PI Control: Eliminating Steady-State Error
 
 <InArticleAd />
 
 
-The fix for steady-state error: add an **integral term** that accumulates the error over time.
+To remove the gap, add a second term that grows for as long as any error remains. This **integral term** adds up the error over time:
 
 $$u(t) = K_p \cdot e(t) + K_i \int_0^t e(\tau)\,d\tau$$
 
-Even a tiny, persistent error will eventually build up a large integral, generating enough control effort to eliminate the offset completely. The integral "remembers" past errors and keeps pushing until the error reaches zero.
+The integral is the area under the curve of error against time, in °C times seconds, and $K_i$ is the **integral gain**. An error of 1 °C that lasts 10 s adds 10 °C·s, and with $K_i = 0.2$ that is 2% more power.
+
+Even a very small error, if it lasts, builds a large integral, so the output goes on rising until the error is zero. The integral then holds the power the room needs.
 
 ### The Cost of Integral Action
 
-The integral term introduces a new problem: **overshoot**. The integral accumulates while the error is positive (approaching the setpoint). By the time the temperature reaches the setpoint, the integral is large and positive, so the controller keeps pushing. The temperature overshoots, and the integral must wind down before the system settles.
+The integral term brings a new problem: **overshoot**. While the room warms, the error is positive and the integral grows. At the setpoint the integral is still large, so the controller still pushes. The temperature passes the setpoint and returns only after an error of the opposite sign has reduced the integral.
 
-This is called **integral windup**: the integral builds up to a large value during a sustained error and takes time to unwind. In practice, you clamp (limit) the integral term to prevent excessive windup.
+The worst case is **integral windup**: while the heater is held at 100% (a cold start, for example), the integral continues to grow, and afterward it takes a long time to fall. The cure is to limit (clamp) the integral.
 
 ### Python: PI Control Simulation
 
@@ -175,8 +183,8 @@ def simulate_pi_control(Kp, Ki, setpoint, t_end=200, dt=0.1):
 setpoint = 25.0
 fig, ax = plt.subplots(figsize=(10, 5))
 
-# P-only for reference
-t, T, _ = simulate_p_control(15, setpoint, t_end=200)
+# P-only for reference (PI with Ki = 0)
+t, T, _ = simulate_pi_control(15, 0, setpoint, t_end=200)
 ax.plot(t, T, 'b--', linewidth=1, label='P only (Kp=15)')
 
 # PI with different Ki
@@ -199,9 +207,11 @@ plt.show()
 <InArticleAd />
 
 
-The **derivative term** looks at the rate of change of the error. If the temperature is approaching the setpoint rapidly, the derivative is large and negative. The derivative term reduces the control effort before the system reaches the setpoint, damping the overshoot.
+A driver brakes before the stop line, not at it. The **derivative term** gives the controller the same sense: it looks at how fast the error changes. If the temperature rises quickly toward the setpoint, the derivative term reduces the output early, which damps (reduces) the overshoot.
 
 $$u(t) = K_p \cdot e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \frac{de(t)}{dt}$$
+
+Here $de(t)/dt$ is the rate of change of the error in °C per second, and $K_d$ is the **derivative gain**.
 
 <CardGrid>
   <Card title="P (Proportional)" icon="rocket">
@@ -219,11 +229,12 @@ $$u(t) = K_p \cdot e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \frac{de(t)}{dt}$$
 
 ### The Derivative Problem: Noise Amplification
 
-The derivative term computes the rate of change of the error. If the sensor signal is noisy, the derivative amplifies that noise dramatically. A noisy temperature reading bouncing by 0.1 degrees produces huge spikes in the derivative.
+A rate of change is a small difference divided by a small time, so the derivative term makes sensor noise much larger: a reading that jumps by 0.1 °C between two samples 0.1 s apart looks like a change of 1 °C per second.
 
-Two practical solutions:
-1. Apply a low-pass filter to the derivative term (or to the measurement)
-2. Differentiate the process variable instead of the error: $K_d \cdot d(-y)/dt$ instead of $K_d \cdot de/dt$. This avoids the derivative spike that occurs when the setpoint changes suddenly.
+There are two practical cures:
+
+1. Put a low-pass filter on the derivative term (or on the measurement).
+2. Take the derivative of the measured output in place of the error: $K_d \cdot d(-y)/dt$ in place of $K_d \cdot de/dt$. This gives no spike when the setpoint is changed suddenly.
 
 ### Python: Full PID Controller
 
@@ -304,7 +315,7 @@ plt.show()
 <InArticleAd />
 
 
-Choosing $K_p$, $K_i$, and $K_d$ is the practical challenge. The Ziegler-Nichols method gives you a starting point based on the system's response.
+A PID controller is only as good as its three gains, and choosing them is called tuning. The Ziegler-Nichols method gives starting values from one test on the loop itself: find the gain at which the loop just oscillates, and work back from there.
 
 ### Ultimate Gain Method
 
@@ -337,25 +348,37 @@ flowchart TD
 | PI | $0.45 K_u$ | $0.54 K_u / T_u$ | 0 |
 | PID | $0.6 K_u$ | $1.2 K_u / T_u$ | $0.075 K_u T_u$ |
 
-These values are a starting point, not the final answer. They typically produce a response with about 25% overshoot. From there, you tune by hand: reduce $K_p$ if there is too much oscillation, increase $K_i$ if steady-state error persists, increase $K_d$ if overshoot is excessive.
+Example: a loop has $K_u = 17.0$ and $T_u = 7.4$ s. For a PI controller the table gives $K_p = 0.45 \times 17.0 = 7.65$ and $K_i = 0.54 \times 17.0 / 7.4 = 1.24$.
+
+These values are a starting point. They usually give a response with about 25% overshoot. From there you tune by hand:
+
+- Too much oscillation: reduce $K_p$.
+- The error goes away too slowly: increase $K_i$.
+- Too much overshoot: increase $K_d$.
+
+On a real machine, do this test only if a steady oscillation is safe for the equipment.
 
 ### Python: Finding Ultimate Gain
+
+The room model used so far has one store of heat and no delay (a first-order plant). Under P-only control such a plant never oscillates steadily, so it has no ultimate gain. But every real thermal loop has some delay between the heater and the sensor. The simulation below adds a sensor delay of $2 \, \text{s}$, and with that delay the loop has a clear stability limit.
 
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
 
-def simulate_for_tuning(Kp, t_end=100, dt=0.05):
-    """Simulate P control to find ultimate gain and period."""
+def simulate_for_tuning(Kp, t_end=100, dt=0.05, delay=2.0):
+    """Simulate P control with a sensor delay to find ultimate gain and period."""
     T_ambient = 15.0
     setpoint = 25.0
     N = int(t_end / dt)
+    d = int(round(delay / dt))   # delay in samples
     t = np.zeros(N)
     T = np.zeros(N)
     T[0] = T_ambient
 
     for i in range(N - 1):
-        error = setpoint - T[i]
+        T_measured = T[i - d] if i >= d else T_ambient  # delayed sensor reading
+        error = setpoint - T_measured
         u = np.clip(Kp * error, 0, 100)
         dTdt = -0.1 * (T[i] - T_ambient) + 0.05 * u
         T[i+1] = T[i] + dTdt * dt
@@ -365,7 +388,7 @@ def simulate_for_tuning(Kp, t_end=100, dt=0.05):
 
 # Try increasing Kp values
 fig, axes = plt.subplots(2, 2, figsize=(10, 6))
-gains = [10, 30, 55, 80]
+gains = [5, 12, 17, 25]
 
 for ax, Kp in zip(axes.flat, gains):
     t, T = simulate_for_tuning(Kp)
@@ -382,23 +405,27 @@ plt.tight_layout()
 plt.show()
 ```
 
+The response settles at $K_p = 5$ and $K_p = 12$, holds a nearly constant oscillation at $K_p = 17$, and goes on oscillating at $K_p = 25$ (the heater limits of 0 and 100% stop the oscillation from growing without limit). A calculation for this plant gives $K_u \approx 17.0$ and $T_u \approx 7.4 \, \text{s}$, which agrees with the plot.
+
 ## Stability: What Happens When the Gain Is Too High
 
 <InArticleAd />
 
 
-Feedback can make a system better or worse. If the gain is too high, the controller overreacts to every small disturbance. Each correction causes a larger error in the opposite direction. The oscillations grow until the system saturates or something breaks.
+Think of a shower with a long pipe. You turn the tap toward hot, feel nothing, and turn it further. When the hot water arrives it is too hot, so you turn far back, and then it is too cold. You are a controller with too much gain for the delay in the pipe.
 
-The boundary between stable and unstable is not gradual. A system can be perfectly stable at $K_p = 50$ and wildly unstable at $K_p = 55$. This sensitivity is why control system design requires analysis, not guesswork.
+A feedback loop does the same. With too much gain, each correction arrives late and too large, and causes a larger error in the opposite direction. The oscillation grows until the output reaches its limits or something breaks.
+
+The change from stable to unstable is sudden. The delayed thermal loop above settles at $K_p = 15$ and oscillates without settling at $K_p = 18$, and a longer delay moves the limit lower. So a loop must be analysed or tested, not tuned by guesswork.
 
 ### Gain Margin and Phase Margin
 
-Two measures of "how close to instability":
+Two numbers say how close a loop is to instability:
 
-- **Gain margin**: how much you can increase the gain before the system goes unstable. A gain margin of 6 dB means you can roughly double the gain before instability.
-- **Phase margin**: how much additional phase lag the system can tolerate. A phase margin of 45 degrees is a common design target.
+- **Gain margin**: how much the gain can rise before the loop becomes unstable. A gain margin of 6 dB means the gain can about double.
+- **Phase margin**: how much more delay the loop can accept, measured as an angle (a fraction of one cycle of the oscillation). A phase margin of 45 degrees is a common design target.
 
-These are advanced topics from frequency-domain control theory, but the intuition is straightforward: both measure how much room for error you have before the feedback loop starts amplifying errors instead of correcting them.
+Both come from frequency-domain control theory. Each measures the reserve you have before the loop makes errors larger in place of smaller.
 
 ## Practical Applications
 
@@ -409,29 +436,30 @@ These are advanced topics from frequency-domain control theory, but the intuitio
 <TabItem label="Temperature">
 ### Temperature Control
 
-The classic PID application. A heater element (actuator) and a temperature sensor (thermistor, thermocouple, or RTD). The plant is approximately first-order with a time constant determined by the thermal mass and heat transfer coefficient.
+The most common use of PID. A heater (the actuator) and a temperature sensor (thermistor, thermocouple or RTD). The plant is close to first-order: how fast it responds depends on how much heat it stores and how easily it loses heat.
 
-Practical considerations:
+What you meet in practice:
+
 - The heater has a maximum power (saturation)
 - The sensor has noise and lag
-- The environment changes (drafts, sunlight, door openings)
-- PWM is used to modulate heater power with a digital output
+- The surroundings change (drafts, sunlight, an open door)
+- A digital output sets the heater power by PWM (fast on-off switching)
 </TabItem>
 <TabItem label="Motor Speed">
 ### Motor Speed Control
 
-A DC motor's speed is roughly proportional to applied voltage (in steady state). The PID controller adjusts the PWM duty cycle to maintain the desired RPM despite varying load torque.
+The steady speed of a DC motor is roughly proportional to the voltage applied. The PID controller changes the PWM duty cycle to hold the wanted speed while the load torque changes.
 
-The motor is approximately first-order (electrical time constant is fast; mechanical time constant dominates). The back-EMF provides natural negative feedback, but PID tightens the control.
+The motor is close to first-order: its electrical response is fast, so the slower mechanical response sets the behaviour. A turning motor also generates a voltage that opposes the supply (back-EMF). This already acts as a natural feedback, and PID makes the control closer.
 
-Key challenge: the motor cannot reverse instantly. When the PID output goes negative (asking for braking), you need regenerative braking or a mechanical brake.
+One difficulty: a motor driven in one direction cannot brake itself. When the PID output goes negative (it asks for braking), you need regenerative braking or a mechanical brake.
 </TabItem>
 <TabItem label="Position">
 ### Position Control
 
-Servo motors, robotic joints, CNC machines. The controller drives the motor to reach and maintain a specific position. This is typically a second-order system (the motor has inertia), which makes tuning more challenging.
+Servo motors, robot joints and CNC machines. The controller drives the motor to a position and holds it there. This is usually a second-order system (the motor has inertia), which makes it harder to tune.
 
-A common architecture uses cascaded PID loops: an inner loop controls velocity (fast), and an outer loop controls position (slow). Each loop is tuned separately, starting with the inner loop.
+A common design uses two loops, one inside the other (cascaded loops): a fast inner loop controls velocity, and a slower outer loop controls position. Each loop is tuned separately, the inner loop first.
 </TabItem>
 </Tabs>
 
@@ -440,7 +468,9 @@ A common architecture uses cascaded PID loops: an inner loop controls velocity (
 <InArticleAd />
 
 
-A controller that reaches the setpoint in calm conditions is not finished. The real test is how it handles disturbances: someone opens the oven door, the motor load changes, a gust of wind hits the drone.
+Reaching the setpoint in calm conditions is the easy part. The real test of a controller is a disturbance: someone opens the oven door, the load on the motor changes, a window is opened in the room.
+
+This block uses the `simulate_pid` function defined in the full PID controller code above, so run that block first.
 
 ```python
 import numpy as np
@@ -475,14 +505,14 @@ plt.tight_layout()
 plt.show()
 ```
 
-The P-only controller reaches a new (wrong) steady state after the disturbance. The PI and PID controllers eventually return to the setpoint, but PID returns faster with less overshoot. This is where the derivative term earns its keep.
+After the window opens, the P-only controller settles at a new, lower temperature and stays there. The PI and PID controllers return slowly to the setpoint, because the integral term goes on adding power until the error is zero. For this simple first-order plant the PI and PID curves are almost the same. The derivative term is useful in plants with delay or inertia, such as the position loop above, where it damps the overshoot.
 
 ## Implementation Checklist
 
 <InArticleAd />
 
 
-When implementing a PID controller on a real system:
+The loop itself belongs in the firmware of the controller, where its timing is exact. For a PID controller on a real system:
 
 <Steps>
 
@@ -490,11 +520,11 @@ When implementing a PID controller on a real system:
 
 2. **Implement anti-windup.** When the output saturates, stop accumulating the integral. Otherwise, the integral grows unbounded and causes large overshoot when the system exits saturation.
 
-3. **Filter the derivative.** Apply a low-pass filter to the derivative term (or to the measurement) to suppress noise amplification. A simple first-order filter with time constant $T_f = T_d / 10$ works well.
+3. **Filter the derivative.** Apply a low-pass filter to the derivative term (or to the measurement) to suppress noise amplification. A simple first-order filter with time constant $T_f = T_d / 10$ works well, where $T_d = K_d / K_p$ is the derivative time in seconds.
 
-4. **Use a fixed sample rate.** The PID algorithm assumes uniform time steps. Use a timer interrupt to ensure consistent sample intervals.
+4. **Use a fixed sample rate.** The PID algorithm assumes equal time steps. Use a timer interrupt so that every step has the same length.
 
-5. **Start conservative.** Begin with low gains and increase gradually. A system that oscillates can break things. A system that responds slowly is merely annoying.
+5. **Start with low gains.** Raise them gradually. A loop that oscillates can break equipment. A loop that responds slowly only costs time.
 
 </Steps>
 
@@ -505,7 +535,7 @@ When implementing a PID controller on a real system:
 
 1. **P-only steady-state error.** Analytically, for the thermal system used in this lesson ($\dot{T} = -0.1(T - 15) + 0.05u$, $u = K_p \cdot e$), derive the steady-state temperature as a function of $K_p$ and the setpoint. Verify your formula against the simulation.
 
-2. **Ziegler-Nichols tuning.** For the thermal system, find the ultimate gain $K_u$ and ultimate period $T_u$ by simulation. Apply the Ziegler-Nichols PID formulas. Simulate the result. Does the response have approximately 25% overshoot as expected?
+2. **Ziegler-Nichols tuning.** For the thermal system with the $2 \, \text{s}$ sensor delay, find the ultimate gain $K_u$ and ultimate period $T_u$ by simulation. Apply the Ziegler-Nichols PID formulas. Simulate the result. Does the response have approximately 25% overshoot as expected?
 
 3. **Setpoint tracking.** Modify the PID simulation to follow a setpoint that changes over time: hold at 25 C for 50 seconds, ramp to 35 C over 20 seconds, hold at 35 C. How does the controller handle the ramp?
 

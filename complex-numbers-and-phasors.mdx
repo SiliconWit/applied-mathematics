@@ -24,17 +24,17 @@ import { Card, CardGrid, Badge, Steps, LinkButton, FileTree } from '@astrojs/sta
 
 
 
-"Imaginary" is a terrible name. It was coined in the 17th century as an insult, and we have been stuck with it ever since. There is nothing imaginary about these numbers. They describe rotation. Once you see that, the mystery evaporates and one of the most powerful tools in engineering opens up. #ComplexNumbers #Phasors #Engineering
+In an AC circuit, a voltmeter reads 0.7 V across the resistor and 0.7 V across the capacitor. The supply is 1 V. The numbers do not add, and nothing is broken. An AC voltage has a size and a timing, and an ordinary number holds only the size. A complex number holds both. It has the unlucky name "imaginary", given in the 17th century as an insult, but nothing about it is imaginary: it describes rotation. #ComplexNumbers #Phasors #Engineering
 
 ## The Problem with "Imaginary"
 
-The number $i$ (or $j$ in engineering, to avoid confusion with current) is defined by:
+The number $i$ (written $j$ in engineering, because $i$ already means current) is defined by:
 
 $$j^2 = -1$$
 
-If you think of this as "the square root of negative one," it sounds absurd. What number, multiplied by itself, gives a negative result? No real number does. That is why mathematicians called these numbers "imaginary" and moved on.
+As "the square root of minus one" this sounds absurd. No ordinary (real) number, multiplied by itself, gives a negative result.
 
-But here is a better way to think about it. Multiplying by $j$ is a 90-degree rotation. Start with the number 1 on the real number line. Multiply by $j$ and you get $j$, which is one step up on the imaginary axis. Multiply by $j$ again and you get $j^2 = -1$, which is back on the real axis but pointing the other direction. You have rotated 180 degrees in two steps of 90 degrees each.
+There is a better way to think about it. Multiplying by $j$ is a quarter turn, 90 degrees. Start with the number 1 on the real number line. Multiply by $j$ and you get $j$, one step up on a second axis, the imaginary axis. Multiply by $j$ again and you get $j^2 = -1$: back on the real axis, pointing the other way. Two quarter turns make a half turn.
 
 ```text
            j (imaginary axis)
@@ -47,14 +47,14 @@ But here is a better way to think about it. Multiplying by $j$ is a 90-degree ro
            |
 ```
 
-Multiplying by $j$ rotates a number 90 degrees counterclockwise on this plane. That is all it does. That is why $j^2 = -1$: two 90-degree rotations make a 180-degree rotation, which is the same as negation.
+Multiplying by $j$ turns a number 90 degrees counterclockwise on this plane, and does nothing else. A half turn is the same as a change of sign, and that is why $j^2 = -1$.
 
 ## The Complex Plane
 
 <InArticleAd />
 
 
-A complex number $z = a + jb$ is a point in a 2D plane, where $a$ is the horizontal coordinate (real part) and $b$ is the vertical coordinate (imaginary part).
+A complex number $z = a + jb$ is a point on that plane: $a$ is the horizontal coordinate (the real part) and $b$ is the vertical coordinate (the imaginary part).
 
 ```text
         Im
@@ -70,15 +70,17 @@ A complex number $z = a + jb$ is a point in a 2D plane, where $a$ is the horizon
          |         a
 ```
 
-The same point can be described in polar form:
+The same point can be given by a distance and an angle. This is the polar form:
 
 $$z = r(\cos\theta + j\sin\theta) = r \, e^{j\theta}$$
 
 where:
 - $r = |z| = \sqrt{a^2 + b^2}$ is the magnitude (distance from the origin)
-- $\theta = \arctan(b/a)$ is the phase angle
+- $\theta = \arctan(b/a)$ is the phase angle (for $a > 0$; in other quadrants use the two-argument form $\operatorname{atan2}(b, a)$)
 
-This should remind you of vectors. A complex number IS a 2D vector, just written in a notation that makes multiplication and rotation trivially easy.
+For $z = 3 + 4j$: $r = \sqrt{3^2 + 4^2} = 5$ and $\theta = \arctan(4/3) = 53.1°$. The short way to write $e^{j\theta}$ is explained under Euler's formula below. For now, read $r\,e^{j\theta}$ as "length $r$ at angle $\theta$".
+
+A complex number is a 2D vector, written in a way that makes multiplication and rotation easy.
 
 ### Why Two Representations?
 
@@ -87,27 +89,27 @@ The rectangular form $z = a + jb$ is best for addition. The polar form $z = r \,
 **Addition (rectangular):**
 $$(3 + 2j) + (1 + 4j) = 4 + 6j$$
 
-Just add the components, exactly like vector addition.
+Add the real parts and add the imaginary parts, as in vector addition.
 
 **Multiplication (polar):**
 $$r_1 e^{j\theta_1} \cdot r_2 e^{j\theta_2} = r_1 r_2 \, e^{j(\theta_1 + \theta_2)}$$
 
-Multiply the magnitudes, add the angles. Multiplication in the complex plane is rotation and scaling. This is the key insight that makes phasors work.
+Multiply the magnitudes and add the angles. Length 2 at 30° times length 3 at 45° is length 6 at 75°. To multiply by a complex number is to stretch and to turn, and phasors depend on this.
 
 ## Euler's Formula
 
 <InArticleAd />
 
 
-The bridge between trigonometry and complex exponentials is Euler's formula:
+The point at distance 1 from the origin and at angle $\theta$ has the horizontal coordinate $\cos\theta$ and the vertical coordinate $\sin\theta$. Euler's formula says that this point can also be written as a power of $e$, with $\theta$ in radians:
 
 $$e^{j\theta} = \cos\theta + j\sin\theta$$
 
-This single equation connects three seemingly different branches of mathematics: exponentials, trigonometry, and complex numbers. It is, arguably, the most important formula in engineering mathematics.
+As $\theta$ grows, $e^{j\theta}$ moves around a circle of radius 1. This lets you handle angles with the simple rules of powers, where trigonometry would need long identities.
 
 ### Why It Works (Intuition)
 
-Consider the Taylor series for $e^x$, $\cos x$, and $\sin x$:
+Take the [Taylor series](/education/applied-mathematics/calculus-for-engineers/) for $e^x$, $\cos x$, and $\sin x$:
 
 $$e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots$$
 
@@ -115,34 +117,36 @@ $$\cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots$$
 
 $$\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots$$
 
-If you substitute $x = j\theta$ into the exponential series and group real and imaginary terms, you get exactly $\cos\theta + j\sin\theta$. The even powers of $j$ contribute to the cosine (they are real), and the odd powers contribute to the sine (they are imaginary). It is not magic. It is algebra.
+Put $x = j\theta$ into the series for $e^x$ and collect the real and the imaginary terms. Because $j^2 = -1$, the even powers are real and give the cosine series, and the odd powers keep one $j$ and give the sine series. The result is exactly $\cos\theta + j\sin\theta$.
 
 ### Euler's Identity
 
-Setting $\theta = \pi$ gives the famous identity:
+A half turn, $\theta = \pi$ radians, lands on $-1$. That gives the famous identity:
 
 $$e^{j\pi} + 1 = 0$$
 
-Five fundamental constants ($e$, $j$, $\pi$, 1, 0) in one equation. Beautiful, but what matters for engineering is the practical consequence: sinusoidal signals can be represented as complex exponentials, and complex exponentials are far easier to work with.
+For engineering, what matters is the consequence: a sine wave can be written as a complex exponential, and exponentials are far easier to calculate with.
 
 ## Phasors: Sinusoids as Rotating Vectors
 
 <InArticleAd />
 
 
-Here is the payoff. Consider a sinusoidal voltage:
+Take a sinusoidal voltage, the smooth wave of the AC supply:
 
 $$v(t) = V_m \cos(\omega t + \phi)$$
 
-Using Euler's formula, we can write this as the real part of a complex exponential:
+$V_m$ is the peak value in volts. $\omega$ (omega) $= 2\pi f$ is the frequency in radians per second, with $f$ in hertz. $\phi$ (phi) is the phase: the angle at which the wave starts at $t = 0$.
+
+Picture an arrow of length $V_m$ that turns around the origin, $\omega$ radians each second. Its horizontal coordinate, the real part (Re), is the voltage at each moment:
 
 $$v(t) = \text{Re}\left[ V_m \, e^{j(\omega t + \phi)} \right] = \text{Re}\left[ V_m e^{j\phi} \cdot e^{j\omega t} \right]$$
 
-The factor $e^{j\omega t}$ is the same for all signals at the same frequency. So we strip it away and keep only the part that differs from signal to signal:
+The factor $e^{j\omega t}$ is the turning. In one circuit every voltage and current turns at the same frequency, so this factor is the same for all of them. We leave it out and keep the part that differs from signal to signal:
 
 $$\tilde{V} = V_m \, e^{j\phi}$$
 
-This is the **phasor** representation of the voltage. It captures the amplitude $V_m$ and the phase $\phi$ in a single complex number, dropping the time dependence because it is the same for everything.
+This is the **phasor** of the voltage: one complex number that holds the amplitude $V_m$ and the phase $\phi$. It is a photograph of the turning arrow at $t = 0$.
 
 ```text
         Im
@@ -153,15 +157,11 @@ This is the **phasor** representation of the voltage. It captures the amplitude 
          |/  φ
     -----+------------- Re
          |
-
-    The phasor is a snapshot of the rotating vector.
-    At any time t, the actual voltage is the real part
-    of this vector after it has rotated by ωt more.
 ```
 
 ### Why Phasors Are So Powerful
 
-Without phasors, analyzing an AC circuit means solving differential equations. With phasors, the same analysis becomes algebra. Differentiation becomes multiplication by $j\omega$. Integration becomes division by $j\omega$. The entire calculus disappears, replaced by complex arithmetic.
+Without phasors, an AC circuit means differential equations, because capacitors and inductors respond to rates of change. With phasors it is algebra. The derivative of $e^{j\omega t}$ is $j\omega \, e^{j\omega t}$, so to differentiate is to multiply by $j\omega$, and to integrate is to divide by $j\omega$.
 
 <CardGrid>
   <Card title="Time Domain (hard)" icon="warning">
@@ -190,7 +190,7 @@ In DC circuits, Ohm's law is $V = IR$. In AC circuits with phasors, the equivale
 
 $$\tilde{V} = Z \, \tilde{I}$$
 
-where $Z$ is the **impedance**, a complex number that generalizes resistance to include the effects of capacitors and inductors.
+where $Z$ is the **impedance**, in ohms. It is a complex number: its size says how strongly the part opposes the current, and its angle says how far the voltage is shifted in time from the current.
 
 ### The Three Building Blocks
 
@@ -198,19 +198,19 @@ where $Z$ is the **impedance**, a complex number that generalizes resistance to 
   <TabItem label="Resistor">
     $$Z_R = R$$
 
-    The impedance of a resistor is just its resistance. It is purely real. Voltage and current are in phase (no phase shift).
+    The impedance of a resistor is its resistance, a real number. Voltage and current rise and fall together (in phase).
   </TabItem>
 
   <TabItem label="Inductor">
     $$Z_L = j\omega L$$
 
-    The impedance of an inductor is purely imaginary and proportional to frequency. At high frequencies, an inductor acts like an open circuit. The $j$ means the voltage leads the current by 90 degrees.
+    The impedance of an inductor $L$ (in henries) is imaginary and grows with frequency. At high frequencies an inductor almost blocks the current, like an open circuit. The $j$ means the voltage is a quarter cycle ahead of the current (it leads by 90 degrees).
   </TabItem>
 
   <TabItem label="Capacitor">
     $$Z_C = \frac{1}{j\omega C} = -\frac{j}{\omega C}$$
 
-    The impedance of a capacitor is purely imaginary and inversely proportional to frequency. At high frequencies, a capacitor acts like a short circuit. The $-j$ means the voltage lags the current by 90 degrees.
+    The impedance of a capacitor $C$ (in farads) is imaginary and falls as the frequency rises. At high frequencies a capacitor passes current almost freely, like a short circuit. The $-j$ means the voltage is a quarter cycle behind the current (it lags by 90 degrees).
   </TabItem>
 </Tabs>
 
@@ -220,18 +220,14 @@ Impedances combine exactly like resistances:
 - **Series:** $Z_{\text{total}} = Z_1 + Z_2 + \cdots$
 - **Parallel:** $\frac{1}{Z_{\text{total}}} = \frac{1}{Z_1} + \frac{1}{Z_2} + \cdots$
 
-Your phone charger converts AC from the wall outlet to DC for the battery. The efficiency of that conversion depends on impedance matching between the transformer windings, which is calculated using complex numbers. A mismatch means wasted power and heat.
-
-Audio equalizers also rely on this math. When you boost the bass or cut the treble on your phone, the equalizer is adjusting the gain at different frequencies using complex transfer functions, exactly like the RC filter analysis below.
-
-This is why phasors were invented. You can analyze any AC circuit using the same rules you learned for DC circuits, just with complex numbers instead of real ones.
+So every rule you know for DC circuits still works for AC, with complex numbers in place of real ones. An audio equalizer is one use: when you raise the bass on a phone, it changes the gain at low frequencies with circuits like the RC filter below.
 
 ## Worked Example: RC Low-Pass Filter
 
 <InArticleAd />
 
 
-Let us analyze the most common filter in electronics: the RC low-pass filter.
+The RC low-pass filter is the most common filter in electronics. It passes slow signals and reduces fast ones.
 
 ```text
         R
@@ -242,29 +238,31 @@ Let us analyze the most common filter in electronics: the RC low-pass filter.
   GND o-----------+--- o GND
 ```
 
-We want to find the ratio $\tilde{V}_{\text{out}} / \tilde{V}_{\text{in}}$ as a function of frequency.
+We want the ratio $\tilde{V}_{\text{out}} / \tilde{V}_{\text{in}}$ at each frequency: how much of the input reaches the output.
 
 ### Step 1: Write the Impedances
 
-The resistor and capacitor are in series, forming a voltage divider. The output is taken across the capacitor.
+The resistor and capacitor are in series, so they form a voltage divider. The output is taken across the capacitor.
 
 $$Z_R = R, \qquad Z_C = \frac{1}{j\omega C}$$
 
 ### Step 2: Voltage Divider
 
+As with two resistors, the output is the input times the lower impedance over the sum:
+
 $$\frac{\tilde{V}_{\text{out}}}{\tilde{V}_{\text{in}}} = \frac{Z_C}{Z_R + Z_C} = \frac{1/(j\omega C)}{R + 1/(j\omega C)}$$
 
-Multiply numerator and denominator by $j\omega C$:
+Multiply numerator and denominator by $j\omega C$. The ratio is named the transfer function $H$:
 
 $$H(j\omega) = \frac{1}{1 + j\omega RC}$$
 
 ### Step 3: Magnitude and Phase
 
-The magnitude of the transfer function (gain) is:
+The denominator $1 + j\omega RC$ is a point 1 to the right and $\omega RC$ up, so its length is $\sqrt{1 + (\omega RC)^2}$ and its angle is $\arctan(\omega RC)$. Dividing by it divides the size and subtracts the angle. The magnitude of $H$ (the gain) is:
 
 $$|H(j\omega)| = \frac{1}{\sqrt{1 + (\omega RC)^2}}$$
 
-The phase is:
+The phase, the angle by which the output is behind the input, is:
 
 $$\angle H(j\omega) = -\arctan(\omega RC)$$
 
@@ -282,7 +280,9 @@ For $R = 10 \, \text{k}\Omega$ and $C = 10 \, \text{nF}$:
 
 $$f_c = \frac{1}{2\pi \times 10{,}000 \times 10 \times 10^{-9}} = \frac{1}{2\pi \times 10^{-4}} \approx 1592 \, \text{Hz}$$
 
-Signals below 1592 Hz pass through mostly unchanged. Signals above 1592 Hz are attenuated. That is why it is called a low-pass filter.
+Signals well below 1592 Hz pass almost unchanged. Signals above it are reduced more and more as the frequency rises. That is why it is called a low-pass filter.
+
+Now return to the voltmeter at the start of the lesson. At the cutoff frequency $H = 1/(1 + j)$, so for a 1 V input the capacitor voltage is 0.707 V at $-45°$. The resistor takes the rest, $1 - H$, which is 0.707 V at $+45°$. The sizes add to 1.414 V, but the two arrows are at right angles to each other, and as arrows they add to exactly 1 V.
 
 ## Python: Complex Numbers and Phasors
 
@@ -417,8 +417,8 @@ plt.show()
     NumPy's `np.angle()` returns radians by default. Use `np.angle(z, deg=True)` for degrees. Trigonometric functions (`np.sin`, `np.cos`) always expect radians. Mixing these up is one of the most common bugs in engineering code.
   </Card>
 
-  <Card title="Conjugate Symmetry" icon="information">
-    For real-valued signals, the Fourier transform has conjugate symmetry: $X(-f) = X^*(f)$. This means the negative-frequency content is redundant. You will encounter this in Lesson 6 on Fourier analysis.
+  <Card title="Adding Sizes" icon="warning">
+    AC voltages in series add as arrows, not as sizes. 0.707 V across the resistor and 0.707 V across the capacitor make 1 V, not 1.414 V. Add the complex numbers first, then take the magnitude.
   </Card>
 </CardGrid>
 
@@ -427,7 +427,7 @@ plt.show()
 <InArticleAd />
 
 
-Complex numbers are not abstract curiosities. They are the natural language for describing anything that rotates or oscillates. Here is the chain of ideas:
+Complex numbers describe anything that rotates or oscillates. The chain of ideas:
 
 <Steps>
 
@@ -445,7 +445,7 @@ Complex numbers are not abstract curiosities. They are the natural language for 
 
 </Steps>
 
-In the next lesson on differential equations, you will see complex numbers appear again: the solutions to second-order ODEs involve complex exponentials, and the imaginary part of the eigenvalue gives the oscillation frequency while the real part gives the decay rate.
+Complex numbers return in [differential equations](/education/applied-mathematics/differential-equations-real-systems/): the solution of a spring-mass system is a complex exponential, whose imaginary part gives the frequency of the oscillation and whose real part gives how fast it dies out.
 
 
 
