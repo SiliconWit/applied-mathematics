@@ -37,7 +37,7 @@ Open loop: no measurement, no correction
  temp --->[Controller]--->[Heater]---> Room temp
 ```
 
-**Closed-loop control** measures the output and changes the input to correct what it sees. It does not need to know about the window or the sun. If the room is too cold it raises the heater power, and if the room is too warm it lowers it. The measurement that returns to the controller is the **feedback**.
+**Closed-loop control** measures the output and changes the input to correct what it sees, with no need to know about the window or the sun: too cold, more heater power; too warm, less. The measurement that returns to the controller is the **feedback**.
 
 ```text
 Closed loop: the sensor returns the result
@@ -147,7 +147,7 @@ Even a very small error, if it lasts, builds a large integral, so the output goe
 
 ### The Cost of Integral Action
 
-The integral term brings a new problem: **overshoot**. While the room warms, the error is positive and the integral grows. At the setpoint the integral is still large, so the controller still pushes. The temperature passes the setpoint and returns only after an error of the opposite sign has reduced the integral.
+The integral term brings a new problem: **overshoot**. While the room warms, the error is positive and the integral grows. At the setpoint the integral is still large and the controller still pushes, so the temperature passes the setpoint and returns only after an error of the opposite sign has reduced the integral.
 
 The worst case is **integral windup**: while the heater is held at 100% (a cold start, for example), the integral continues to grow, and afterward it takes a long time to fall. The cure is to limit (clamp) the integral.
 
@@ -207,7 +207,7 @@ plt.show()
 <InArticleAd />
 
 
-A driver brakes before the stop line, not at it. The **derivative term** gives the controller the same sense: it looks at how fast the error changes. If the temperature rises quickly toward the setpoint, the derivative term reduces the output early, which damps (reduces) the overshoot.
+A driver brakes before the stop line, not at it. The **derivative term** gives the controller the same sense: it looks at how fast the error changes, and when the temperature rises quickly toward the setpoint it reduces the output early, which damps (reduces) the overshoot.
 
 $$u(t) = K_p \cdot e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \frac{de(t)}{dt}$$
 
@@ -412,11 +412,11 @@ The response settles at $K_p = 5$ and $K_p = 12$, holds a nearly constant oscill
 <InArticleAd />
 
 
-Think of a shower with a long pipe. You turn the tap toward hot, feel nothing, and turn it further. When the hot water arrives it is too hot, so you turn far back, and then it is too cold. You are a controller with too much gain for the delay in the pipe.
+Think of a shower with a long pipe. You turn the tap toward hot, feel nothing, and turn it further. The hot water arrives too hot, so you turn far back, and then it is too cold. You are a controller with too much gain for the delay in the pipe.
 
-A feedback loop does the same. With too much gain, each correction arrives late and too large, and causes a larger error in the opposite direction. The oscillation grows until the output reaches its limits or something breaks.
+A feedback loop with too much gain does the same: each correction arrives late and too large, and causes a larger error the other way. The oscillation grows until the output reaches its limits or something breaks.
 
-The change from stable to unstable is sudden. The delayed thermal loop above settles at $K_p = 15$ and oscillates without settling at $K_p = 18$, and a longer delay moves the limit lower. So a loop must be analysed or tested, not tuned by guesswork.
+The change from stable to unstable is sudden: the delayed thermal loop above settles at $K_p = 15$ and oscillates without settling at $K_p = 18$, and a longer delay moves the limit lower. So a loop must be analysed or tested, not tuned by guesswork.
 
 ### Gain Margin and Phase Margin
 
@@ -468,7 +468,7 @@ A common design uses two loops, one inside the other (cascaded loops): a fast in
 <InArticleAd />
 
 
-Reaching the setpoint in calm conditions is the easy part. The real test of a controller is a disturbance: someone opens the oven door, the load on the motor changes, a window is opened in the room.
+Reaching the setpoint in calm conditions is the easy part. The real test is a disturbance: an oven door opened, a change of load on the motor, a window opened in the room.
 
 This block uses the `simulate_pid` function defined in the full PID controller code above, so run that block first.
 

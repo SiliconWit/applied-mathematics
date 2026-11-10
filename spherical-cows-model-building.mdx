@@ -39,7 +39,7 @@ To calculate all of that would take months, and something would still be missing
 
 So you make a choice: what matters for my question?
 
-If you only want to know when the coffee is cool enough to drink, most of those details do not change the answer. You can treat the coffee as one temperature that falls toward room temperature, quickly when the coffee is much hotter than the room and slowly when it is only a little hotter. That is Newton's law of cooling, and it is a "spherical cow" model. It ignores almost all of the real physics, and its answer is close enough to use.
+If you only want to know when the coffee is cool enough to drink, most of those details do not change the answer. Treat the coffee as one temperature that falls toward room temperature, quickly when it is much hotter than the room and slowly when only a little hotter. That is Newton's law of cooling, a "spherical cow" model: it ignores almost all of the real physics, and its answer is close enough to use.
 
 The statistician George Box said: **"All models are wrong, but some are useful."**
 
@@ -56,7 +56,7 @@ A model that works for your conditions is all you need.
 <InArticleAd />
 
 
-The physicist Enrico Fermi liked questions that seem impossible to answer without looking them up, such as: how many piano tuners work in Chicago? He estimated the answer, step by step, from things he already knew.
+The physicist Enrico Fermi liked questions that seem impossible to answer without looking them up, such as: how many piano tuners work in Chicago? He estimated the answer step by step from things he already knew.
 
 A Fermi estimate breaks one hard question into small questions you can guess, then multiplies the pieces. The result is usually within a factor of 2 or 3 of the real number: between a half and three times. That is often good enough.
 
@@ -106,7 +106,7 @@ Before you spend a week on a simulation, spend five minutes on an estimate. If t
 <InArticleAd />
 
 
-A useful model is rarely right the first time. You build it in a cycle, and you repeat the cycle until the model is good enough for your purpose.
+A useful model is rarely right the first time. You build it in a cycle, repeated until the model is good enough for your purpose.
 
 ```mermaid
 flowchart TD
@@ -151,7 +151,7 @@ You pour a cup of coffee at 90 °C. The room is at 22 °C. How long until the co
 
 ### Step 1: Observe
 
-The coffee is hot and the room is cooler, so heat flows from the coffee to the room. The coffee cools toward room temperature and stops there.
+Heat flows from the hot coffee to the cooler room. The coffee cools toward room temperature and stops there.
 
 ### Step 2: Simplify
 
@@ -265,13 +265,13 @@ The current is not steady, so we need its average over one cycle. Each current c
 
 The duty cycle $D$ is the fraction of the time the node is awake: $D = 2/60 = 0.0333$ (3.33%). The node sleeps for the other fraction, $1 - D = 0.9667$.
 
-The average current is the active current times its fraction of the time, plus the sleep current times its fraction:
+The average current weights each current by its fraction of the time:
 
 $$I_{\text{avg}} = D \cdot I_{\text{active}} + (1 - D) \cdot I_{\text{sleep}}$$
 
 $$I_{\text{avg}} = 0.0333 \times 25 + 0.9667 \times 0.010 = 0.833 + 0.010 = 0.843 \, \text{mA}$$
 
-Look at the two parts. The node sleeps for 97% of the time, but the 2 seconds awake use 0.833 of the 0.843 mA: 99% of the charge. With these values the sleep current hardly matters, and a model that ignores it is wrong by only 1%.
+The node sleeps for 97% of the time, but the 2 seconds awake use 0.833 of the 0.843 mA: 99% of the charge, because charge is current times time. With these values a model that ignores the sleep current is wrong by only 1%.
 
 Battery life is the capacity $C$ divided by the average current:
 

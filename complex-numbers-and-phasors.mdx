@@ -34,7 +34,7 @@ $$j^2 = -1$$
 
 As "the square root of minus one" this sounds absurd. No ordinary (real) number, multiplied by itself, gives a negative result.
 
-There is a better way to think about it. Multiplying by $j$ is a quarter turn, 90 degrees. Start with the number 1 on the real number line. Multiply by $j$ and you get $j$, one step up on a second axis, the imaginary axis. Multiply by $j$ again and you get $j^2 = -1$: back on the real axis, pointing the other way. Two quarter turns make a half turn.
+A better picture: multiplying by $j$ is a quarter turn, 90 degrees. Start with 1 on the real number line. Multiply by $j$ and you get $j$, one step up on a second axis, the imaginary axis. Multiply by $j$ again and you get $j^2 = -1$: back on the real axis, pointing the other way.
 
 ```text
            j (imaginary axis)
@@ -47,7 +47,7 @@ There is a better way to think about it. Multiplying by $j$ is a quarter turn, 9
            |
 ```
 
-Multiplying by $j$ turns a number 90 degrees counterclockwise on this plane, and does nothing else. A half turn is the same as a change of sign, and that is why $j^2 = -1$.
+Multiplying by $j$ turns a number 90 degrees counterclockwise and does nothing else. Two quarter turns make a half turn, which is a change of sign: that is why $j^2 = -1$.
 
 ## The Complex Plane
 
@@ -142,7 +142,7 @@ Picture an arrow of length $V_m$ that turns around the origin, $\omega$ radians 
 
 $$v(t) = \text{Re}\left[ V_m \, e^{j(\omega t + \phi)} \right] = \text{Re}\left[ V_m e^{j\phi} \cdot e^{j\omega t} \right]$$
 
-The factor $e^{j\omega t}$ is the turning. In one circuit every voltage and current turns at the same frequency, so this factor is the same for all of them. We leave it out and keep the part that differs from signal to signal:
+The factor $e^{j\omega t}$ is the turning. In one circuit every voltage and current turns at the same frequency, so we leave this common factor out and keep the part that differs:
 
 $$\tilde{V} = V_m \, e^{j\phi}$$
 
@@ -280,9 +280,9 @@ For $R = 10 \, \text{k}\Omega$ and $C = 10 \, \text{nF}$:
 
 $$f_c = \frac{1}{2\pi \times 10{,}000 \times 10 \times 10^{-9}} = \frac{1}{2\pi \times 10^{-4}} \approx 1592 \, \text{Hz}$$
 
-Signals well below 1592 Hz pass almost unchanged. Signals above it are reduced more and more as the frequency rises. That is why it is called a low-pass filter.
+Signals well below 1592 Hz pass almost unchanged; above it they are reduced more and more as the frequency rises. Hence the name low-pass.
 
-Now return to the voltmeter at the start of the lesson. At the cutoff frequency $H = 1/(1 + j)$, so for a 1 V input the capacitor voltage is 0.707 V at $-45°$. The resistor takes the rest, $1 - H$, which is 0.707 V at $+45°$. The sizes add to 1.414 V, but the two arrows are at right angles to each other, and as arrows they add to exactly 1 V.
+This explains the voltmeter at the start. At the cutoff $H = 1/(1 + j)$, so for a 1 V input the capacitor has 0.707 V at $-45°$ and the resistor the rest, $1 - H$, 0.707 V at $+45°$. The sizes add to 1.414 V, but the two arrows are at right angles and add to exactly 1 V, as a walk of 0.707 km east and 0.707 km north ends 1 km from the start.
 
 ## Python: Complex Numbers and Phasors
 
@@ -437,9 +437,9 @@ Complex numbers describe anything that rotates or oscillates. The chain of ideas
 
 3. **Euler's formula connects exponentials and trigonometry.** $e^{j\theta} = \cos\theta + j\sin\theta$. This lets you represent sinusoidal signals as complex exponentials.
 
-4. **Phasors strip away time.** A phasor captures the amplitude and phase of a sinusoidal signal, letting you analyze AC circuits with algebra instead of differential equations.
+4. **Phasors strip away time.** A phasor holds the amplitude and phase of a sinusoid, so AC circuits are solved with algebra instead of differential equations.
 
-5. **Impedance generalizes resistance.** Resistors, inductors, and capacitors each have a complex impedance. Circuit analysis proceeds with the same rules as DC, just with complex arithmetic.
+5. **Impedance generalizes resistance.** Resistors, inductors, and capacitors each have a complex impedance. The DC rules still apply, with complex arithmetic.
 
 6. **The cutoff frequency falls out naturally.** For an RC filter, setting $|H| = 1/\sqrt{2}$ gives $f_c = 1/(2\pi RC)$, the boundary between passed and attenuated frequencies.
 

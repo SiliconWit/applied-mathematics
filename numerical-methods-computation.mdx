@@ -58,7 +58,7 @@ The bisection method is the simplest search. It works like guessing a number whe
 
 Try $f(x) = x^3 - 2x - 5$ on $[2, 3]$: $f(2) = -1$ and $f(3) = 16$ have opposite signs. At the midpoint, $f(2.5) = 5.625$ is positive like $f(3)$, so the root is in $[2, 2.5]$. Then $f(2.25) = 1.89$, so it is in $[2, 2.25]$, and so on down to $x = 2.0946$.
 
-Each step cuts the interval in half. After $n$ steps, the interval is $1/2^n$ of the original. For 10 decimal places you need about 34 steps (since $2^{34} \approx 1.7 \times 10^{10}$). This is not fast, but it cannot fail.
+After $n$ steps, the interval is $1/2^n$ of the original. For 10 decimal places you need about 34 steps (since $2^{34} \approx 1.7 \times 10^{10}$). This is not fast, but it cannot fail.
 
 ```python
 import numpy as np
@@ -102,7 +102,7 @@ $$x_1 = 2 - \frac{-1}{10} = 2.1$$
 
 A second step gives 2.09457, already correct to five digits. Near the root, each step roughly doubles the number of correct digits (quadratic convergence). Where bisection needs 34 steps for 10 digits, Newton's method usually needs 5 or 6.
 
-But Newton's method can fail. Where the slope is near zero, the tangent is almost flat and the next guess lands very far away. If the function is not smooth, the guesses can cycle or move away from the root. And you need the derivative, which you do not always have.
+But Newton's method can fail. Where the slope is near zero the tangent is almost flat, and the next guess lands far away: from $x_0 = 0.9$, where the slope is 0.43, it jumps to 15. If the function is not smooth, the guesses can cycle or move away from the root. And you need the derivative, which you do not always have.
 
 ```python
 import numpy as np
@@ -154,7 +154,7 @@ A practical plan uses both: a few bisection steps bring you close to the root, a
 <InArticleAd />
 
 
-A flow meter gives litres per second, and you want the litres that passed. That total is an integral: the area under the curve of the readings against time. A sensor gives only points, not a formula, so you add up the area numerically.
+A flow meter gives litres per second, and you want the litres that passed: the area under the readings against time. A sensor gives only points, not a formula, so you add up the area numerically.
 
 ### Trapezoidal Rule
 
@@ -290,7 +290,7 @@ print(f"Resistance at 35 C (spline): {cs(35):.0f} ohms")
 <InArticleAd />
 
 
-Interpolation passes through every data point. With noisy measurements that is wrong, because the curve would follow the noise. Curve fitting places a simple curve as close as possible to all the points, without passing exactly through them.
+Interpolation passes through every data point, which is wrong for noisy measurements: the curve would follow the noise. Curve fitting places a simple curve as close as possible to all the points, without passing exactly through them.
 
 ### Least Squares: The Workhorse
 
@@ -475,7 +475,7 @@ print(f"math.isclose: {math.isclose(0.1 + 0.2, 0.3)}")
 
 When you subtract two nearly equal numbers, the digits they share cancel and only the last, least certain digits remain. If $a = 1.000000001$ and $b = 1.000000000$, the difference $a - b = 0.000000001$ has only 1 significant digit, although $a$ and $b$ each had 10.
 
-This limits numerical differentiation ($f'(x) \approx [f(x+h) - f(x)]/h$). If the step $h$ is too large, the estimate is rough. If it is too small, cancellation ruins the result. The best step is about $h \approx \sqrt{\epsilon} \cdot |x|$, where $\epsilon \approx 10^{-16}$ is machine epsilon, the smallest relative difference a 64-bit float can hold.
+This limits numerical differentiation ($f'(x) \approx [f(x+h) - f(x)]/h$): a step $h$ too large gives a rough estimate, and one too small lets cancellation ruin the result. The best step is about $h \approx \sqrt{\epsilon} \cdot |x|$, where $\epsilon \approx 10^{-16}$ is machine epsilon, the smallest relative difference a 64-bit float can hold.
 
 ### When Integer Math Is Better on MCUs
 

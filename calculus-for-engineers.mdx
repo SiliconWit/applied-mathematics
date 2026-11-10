@@ -40,7 +40,7 @@ The derivative of position is velocity. The derivative of velocity is accelerati
 
 ### The Derivative as a Slope
 
-On a graph, the derivative at a point is the slope of the curve there: how far the curve rises or falls for each unit you move to the right. For a cooling cup of coffee, the slope at any moment is how fast the coffee cools at that moment.
+On a graph, the derivative at a point is the slope of the curve there: how far it rises or falls for each unit you move to the right. For a cooling cup of coffee, a steep slope means fast cooling, and where the curve is nearly flat the derivative is near zero.
 
 ```text
   T (C)
@@ -56,8 +56,6 @@ On a graph, the derivative at a point is the slope of the curve there: how far t
      +---------------------------------------- t (min)
      0    5    10   15   20   25   30   35
 ```
-
-Where the curve is steep, the derivative is large: the coffee cools quickly. Where the curve is nearly flat, the derivative is near zero.
 
 This coffee follows $T(t) = 22 + 68\,e^{-0.05t}$, with $t$ in minutes, and its slope is $-0.05 \times (T - 22)$ °C per minute:
 
@@ -93,9 +91,9 @@ The negative sign says the charge is decreasing. The current starts at $Q_0 / RC
 <InArticleAd />
 
 
-If derivatives answer "how fast?", integrals answer "how much in total?" Your electricity bill is an integral: the meter adds up the power you draw at each moment over the month, and the bill charges for the total in kilowatt-hours.
+Integrals answer "how much in total?" Your electricity bill is one: the meter adds up the power you draw at each moment, and the bill charges for the total in kilowatt-hours. A tap and a bucket are the same pair: the tap gives the rate, the bucket keeps the total.
 
-In the car, your speed changes from moment to moment. How far did you travel? Add up all the small distances: speed times a small time interval, again and again. When the intervals become very small, that sum is an integral:
+In the car, how far did you travel while your speed kept changing? Add up the small distances, speed times a small time interval. When the intervals become very small, that sum is an integral:
 
 $$x = \int_{t_1}^{t_2} v(t) \, dt$$
 
@@ -154,14 +152,14 @@ Differentiation and integration undo each other. If you integrate a function and
 
 $$\frac{d}{dt} \int_0^t f(\tau) \, d\tau = f(t)$$
 
-Here $\tau$ (tau) is only a name for the time inside the sum. In practice: from a rate you integrate to find the total, and from a total you differentiate to find the rate. Velocity and position, current and charge, power and energy are such pairs.
+Here $\tau$ (tau) is only a name for the time inside the sum. From a rate you integrate to find the total; from a total you differentiate to find the rate. Velocity and position, current and charge, power and energy are such pairs.
 
 ## Taylor Series: Approximation is a Superpower
 
 <InArticleAd />
 
 
-Many equations are hard only because one function in them is curved, such as a sine or an exponential. But over a short range any smooth curve looks almost like a straight line. The Taylor series uses this. Near a point $x = a$, it rebuilds $f(x)$ from the value at $a$, the slope at $a$, and smaller corrections:
+Many equations are hard only because one function in them is curved, such as a sine or an exponential. Over a short range any smooth curve looks almost like a straight line. Near a point $x = a$, the Taylor series rebuilds $f(x)$ from the value at $a$, the slope at $a$, and smaller corrections:
 
 $$f(x) \approx f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x-a)^2 + \frac{f'''(a)}{3!}(x-a)^3 + \cdots$$
 
@@ -187,7 +185,7 @@ Circuit designers use this to treat a transistor as a simple amplifier for small
 
 **Linearization:**
 
-To keep only the first two terms is called linearization. You replace the curve by the straight line that touches it at one point. A nonlinear problem becomes a linear one, which is far easier to solve, as long as you stay near that point.
+Linearization keeps only the first two terms: the curve is replaced by the straight line that touches it at one point. The problem becomes linear, and far easier to solve, as long as you stay near that point.
 
 ### How Good Is the Approximation?
 
@@ -258,7 +256,7 @@ $$\frac{90 \, \text{km}}{1 \, \text{h}} \times \frac{1000 \, \text{m}}{1 \, \tex
 <InArticleAd />
 
 
-In practice you often have no formula, only a list of sensor readings, one every second. You then compute the derivative and the integral from the numbers.
+Often you have no formula, only sensor readings, one every second. You then compute the derivative and the integral from the numbers.
 
 ### Numerical Derivative: Finite Differences
 

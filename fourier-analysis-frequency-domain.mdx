@@ -94,7 +94,7 @@ A temperature sensor reading has two parts:
 - A low-frequency part: the real temperature, which changes slowly, over minutes.
 - A high-frequency part: electrical noise, which changes in microseconds.
 
-In the time domain the two are mixed together. In the frequency domain they sit far apart. A low-pass filter, which keeps low frequencies and reduces high ones, then separates the real signal from the noise. You cannot choose where that filter should cut without the frequency view.
+In the time domain the two are mixed; in the frequency domain they sit far apart, and a low-pass filter, which keeps low frequencies and reduces high ones, separates the real signal from the noise. You cannot choose where that filter should cut without the frequency view.
 
 ## The Discrete Fourier Transform (DFT) and FFT
 
@@ -111,7 +111,7 @@ $$X[k] = \sum_{n=0}^{N-1} x[n] \cdot e^{-j 2\pi kn/N}$$
 
 Each $X[k]$ is a complex number. Its magnitude gives the amplitude at that frequency. Its angle gives the phase: the point of its cycle at which that sine wave starts.
 
-The **Fast Fourier Transform (FFT)** computes the same result faster: about $N \log_2 N$ multiplications in place of $N^2$. For $N = 1024$ that is 10,000 in place of 1,000,000, so a microcontroller can compute a spectrum in real time. You can use the FFT well without knowing how it works inside. What matters is what goes in and what comes out.
+The **Fast Fourier Transform (FFT)** computes the same result faster: about $N \log_2 N$ multiplications in place of $N^2$. For $N = 1024$ that is 10,000 in place of 1,000,000, so a microcontroller can compute a spectrum in real time. You can use it well without knowing how it works inside: what matters is what goes in and what comes out.
 
 ### What the FFT Output Means
 
@@ -196,7 +196,7 @@ If you sample more slowly, you get **aliasing**: a high frequency appears in the
 
 ### Aliasing: What Goes Wrong
 
-A wheel turns 9 times a second and a camera films it at 10 frames a second. Between two frames the wheel makes nine tenths of a turn, which looks the same as one tenth of a turn backwards. On the film it turns slowly backwards, once a second. Sampling too slowly does the same:
+A wheel turns 9 times a second and a camera films it at 10 frames a second. Between frames the wheel makes nine tenths of a turn, which looks like one tenth of a turn backwards, so on film it turns slowly backwards, once a second. Sampling too slowly does the same:
 
 ```text
 True signal: 90 Hz sine wave
@@ -271,9 +271,9 @@ plt.show()
 
 Once the samples are taken, an alias cannot be told from a real signal, so you must stop it before sampling. An **anti-aliasing filter** is an analog low-pass filter placed before the ADC (the analog-to-digital converter, which takes the samples). It reduces the frequencies above $f_s/2$.
 
-Without it, interference from a motor drive or a radio transmitter can alias into the range you measure, and you see a slow wave in your data that does not exist in the machine.
+Without it, interference from a motor drive or a radio transmitter can alias into the range you measure, as a slow wave in your data that does not exist in the machine.
 
-So the sampling rate and the filter are chosen together. If the ADC samples at 1 kHz, the filter needs a cutoff well below 500 Hz. In practice you sample faster than strictly needed (oversampling), so that a simple, gradual filter is enough.
+So the sampling rate and the filter are chosen together: an ADC that samples at 1 kHz needs a filter cutoff well below 500 Hz. In practice you sample faster than strictly needed (oversampling), so that a simple, gradual filter is enough.
 
 ## Spectral Analysis Applications
 
@@ -368,7 +368,7 @@ plt.show()
 <InArticleAd />
 
 
-The FFT treats your recording as one cycle of a signal that repeats without end. If the recording does not hold a whole number of cycles, its end does not join its start, and the FFT sees a jump there. A jump needs many frequencies to build it, as the square wave showed, so one sine wave spreads into the frequencies beside it. This is **spectral leakage**: each peak becomes wide at its base.
+The FFT treats your recording as one cycle of a signal that repeats without end. If it does not hold a whole number of cycles, its end does not join its start, and the FFT sees a jump. A jump needs many frequencies to build it, as the square wave showed, so one sine wave spreads into the frequencies beside it. This is **spectral leakage**: each peak becomes wide at its base.
 
 A **window function** brings the signal smoothly to zero at both ends, so the jump disappears. The cost is a wider peak (the main lobe). The smaller bumps beside it are the sidelobes. Common windows:
 

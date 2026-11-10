@@ -97,7 +97,7 @@ A matrix looks like a grid of numbers. Think of it as a machine: a vector goes i
 
 $$\mathbf{y} = A\mathbf{x}$$
 
-The matrix $A$ transforms the input vector $\mathbf{x}$ into the output vector $\mathbf{y}$. The rule is: each row of the matrix, multiplied term by term with the input and added (a dot product), gives one component of the output.
+The matrix $A$ transforms the input $\mathbf{x}$ into the output $\mathbf{y}$. Each row of the matrix, multiplied term by term with the input and added (a dot product), gives one component of the output.
 
 $$\begin{bmatrix} a & b \\ c & d \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} ax + by \\ cx + dy \end{bmatrix}$$
 
@@ -153,7 +153,7 @@ Two operations, one after the other, make one combined matrix. If matrix $A$ rot
 
 $$\text{rotate then scale} = B \cdot A$$
 
-Note the order: $BA$ means "apply $A$ first, then $B$", because $A$ stands next to the vector. With ordinary numbers the order of a multiplication does not matter. With matrices it does: in general $AB \neq BA$, in the same way that "turn, then step forward" ends in a different place from "step forward, then turn".
+Note the order: $BA$ means "apply $A$ first, then $B$", because $A$ stands next to the vector. Unlike ordinary numbers, matrices do not multiply in any order: in general $AB \neq BA$, in the same way that "turn, then step forward" ends in a different place from "step forward, then turn".
 
 A robot arm uses this. Each joint has a rotation matrix, and the product of all of them, in order, gives the position of the tool at the end of the arm.
 
@@ -162,7 +162,7 @@ A robot arm uses this. Each joint has a rotation matrix, and the product of all 
 <InArticleAd />
 
 
-The most common use of linear algebra in engineering is to solve several linear equations at once. Take a circuit with two loops. A 10 V source drives current $I_1$ around the first loop, $I_2$ flows around the second, and the 2 Ω resistor is shared by both.
+The most common use of linear algebra in engineering is to solve several linear equations at once, for example in a circuit with two loops. A 10 V source drives current $I_1$ around the first loop, $I_2$ flows around the second, and the 2 Ω resistor is shared by both.
 
 ```text
         3 ohm            5 ohm
@@ -200,7 +200,7 @@ The inverse exists only if one number computed from the matrix, its determinant,
 
 $$\det(A) = 5 \times 7 - (-2) \times (-2) = 35 - 4 = 31$$
 
-The determinant is not zero, so there is exactly one solution. For a $2 \times 2$ matrix the inverse is quick to write: swap the two diagonal entries, change the sign of the other two, and divide by the determinant.
+The determinant is not zero, so there is exactly one solution. The inverse of a $2 \times 2$ matrix is quick to write: swap the two diagonal entries, change the sign of the other two, and divide by the determinant.
 
 $$A^{-1} = \frac{1}{31} \begin{bmatrix} 7 & 2 \\ 2 & 5 \end{bmatrix}$$
 
@@ -216,7 +216,7 @@ So $I_1 \approx 2.26 \, \text{A}$ and $I_2 \approx 0.65 \, \text{A}$. Check in t
   </Card>
 
   <Card title="det(A) = 0" icon="warning">
-    No single solution. Either the equations repeat each other, so infinitely many answers fit, or they contradict each other, so none fits. Physically, the system has too few constraints or too many.
+    No single solution. The equations repeat each other (as lines, the same line: infinitely many answers fit) or contradict each other (parallel lines: none fits). Physically, the system has too few constraints or too many.
   </Card>
 </CardGrid>
 
@@ -225,7 +225,7 @@ So $I_1 \approx 2.26 \, \text{A}$ and $I_2 \approx 0.65 \, \text{A}$. Check in t
 <InArticleAd />
 
 
-A matrix turns most vectors to a new direction. A few special vectors keep their direction and only become longer or shorter. Such a vector is an eigenvector $\mathbf{v}$ of the matrix, and the factor by which it stretches is its eigenvalue $\lambda$ (lambda):
+A matrix turns most vectors to a new direction. A few special vectors keep their direction and only become longer or shorter, as a mark drawn along the direction of pull on a rubber sheet only gets longer. Such a vector is an eigenvector $\mathbf{v}$ of the matrix, and the factor by which it stretches is its eigenvalue $\lambda$ (lambda):
 
 $$A\mathbf{v} = \lambda \mathbf{v}$$
 
@@ -233,7 +233,7 @@ $$A\mathbf{v} = \lambda \mathbf{v}$$
 
 Eigenvalues describe what a system does when it is left alone:
 
-**Vibration modes.** A bridge, a guitar string and an electronic circuit each have natural frequencies. These come from the eigenvalues of the matrix that describes the system. Each eigenvalue gives a frequency, and its eigenvector gives the shape of the vibration at that frequency.
+**Vibration modes.** A bridge, a guitar string and an electronic circuit each have natural frequencies, which come from the eigenvalues of the matrix that describes the system. Each eigenvalue gives a frequency, and its eigenvector the shape of the vibration at that frequency.
 
 **Stability analysis.** The eigenvalues of the matrix that describes a control system show whether a disturbance dies away or grows without limit. Control engineers check this first.
 
@@ -261,7 +261,7 @@ Check the first one: $A$ times $(1, 1)$ is $(4 + 1, \; 2 + 3) = (5, 5)$, which i
 <InArticleAd />
 
 
-NumPy does all of this in a few lines. This example repeats every calculation above.
+NumPy repeats every calculation above in a few lines.
 
 ```python
 import numpy as np

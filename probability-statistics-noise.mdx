@@ -67,7 +67,7 @@ $$p(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\righ
 
 Here $p(x)$ says how likely readings near the value $x$ are. The curve is highest at $x = \mu$, and $\sigma$ sets its width.
 
-The Gaussian is so common because of the **Central Limit Theorem**: when many small, independent random effects add together, the total is close to Gaussian, whatever the shape of each effect. Sensor noise is such a total: heat in the resistors, amplifier noise, the steps of the converter (quantization) and interference.
+The Gaussian is so common because of the **Central Limit Theorem**: when many small, independent random effects add together, the total is close to Gaussian, whatever the shape of each effect. Balls dropped through rows of pegs, pushed left or right at random at each one, pile up in this bell. Sensor noise is such a total: heat in the resistors, amplifier noise, the steps of the converter (quantization) and interference.
 
 ### The 68-95-99.7 Rule
 
@@ -81,7 +81,7 @@ This gives a practical test. A reading more than $3\sigma$ from the mean comes f
 
 ### Histograms: Seeing Your Distribution
 
-A histogram divides the range of your data into equal intervals (bins) and counts the readings in each one. It shows whether your own data really have the bell shape.
+A histogram divides the range of your data into equal intervals (bins) and counts the readings in each, to show whether your own data really have the bell shape.
 
 ```python
 import numpy as np
@@ -135,7 +135,7 @@ Here $x_k$ is the newest reading, $x_{k-1}$ the one before it, and $M$ is the wi
 
 ### The Trade-off: Smoothing vs. Lag
 
-A larger window gives a smoother output, but the output follows a real change late. This delay is called **lag**. If the temperature jumps, a 100-point moving average needs 100 new readings before it shows the full jump. Every filter has this trade-off: less noise costs a slower response.
+A larger window gives a smoother output that follows a real change late. This delay is **lag**: after a jump, a 100-point moving average needs 100 new readings to show the full jump. Every filter has this trade-off: less noise costs a slower response.
 
 ```text
 Real value:      ________
@@ -210,7 +210,7 @@ plt.show()
 <InArticleAd />
 
 
-"The temperature is 23.5 degrees" sounds exact, but it hides how good the number is. An honest report says: "23.5 °C plus or minus 0.3 °C (95% confidence)". This range is a **confidence interval**. It means: if you repeated the whole measurement many times, 95% of the intervals you built this way would contain the true temperature.
+"The temperature is 23.5 degrees" sounds exact, but hides how good the number is. An honest report says: "23.5 °C plus or minus 0.3 °C (95% confidence)". This range is a **confidence interval**. It means: if you repeated the whole measurement many times, 95% of the intervals you built this way would contain the true temperature.
 
 Two spreads are easy to confuse:
 
@@ -271,7 +271,7 @@ print(f"95% CI (t-distribution): [{ci[0]:.2f}, {ci[1]:.2f}] C")
 <InArticleAd />
 
 
-Not every bad reading is noise. A loose wire or an error on the data line gives an **outlier**: a reading far from all the others, which is not part of the bell shape. If it stays in the data it pulls the mean away and can trip an alarm.
+Not every bad reading is noise. A loose wire or an error on the data line gives an **outlier**: a reading far from all the others, outside the bell shape. Left in the data, it pulls the mean away and can trip an alarm.
 
 ### The 3-sigma Rule
 

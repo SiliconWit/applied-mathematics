@@ -32,7 +32,7 @@ An ordinary differential equation (ODE) is an equation that contains a quantity 
 
 $$\frac{dy}{dt} = f(y, t)$$
 
-This says: the rate of change of $y$ is given by a rule $f$ that uses the present value of $y$ and perhaps the time $t$. If you know where you are now and how fast things change, you can work out where you will be next.
+The rate of change of $y$ is given by a rule $f$ that uses the present value of $y$ and perhaps the time $t$. Know where you are now and how fast things change, and you can work out where you will be next.
 
 ### First-Order: One Rate, One Variable
 
@@ -47,7 +47,7 @@ A **second-order** ODE contains the second derivative, the rate of change of the
 <InArticleAd />
 
 
-The most common first-order ODE in electronics: a resistor $R$ in series with a capacitor $C$, driven by a voltage source $V_{\text{in}}$. Think of a tank filled from a reservoir through a narrow pipe. The capacitor voltage $V_C$ is the level in the tank and the resistor is the pipe. As the level nears the reservoir level, the flow slows.
+The most common first-order ODE in electronics: a resistor $R$ in series with a capacitor $C$, driven by a voltage source $V_{\text{in}}$. Think of a tank filled from a reservoir through a narrow pipe: the capacitor voltage $V_C$ is the level, the resistor is the pipe, and the flow slows as the level nears the reservoir level.
 
 ```text
         R
@@ -168,7 +168,7 @@ where $b$ is the damping coefficient (friction, in N·s/m) and $F(t)$ is an exte
   |~~~~~~~~~~~~~ damper b (friction)
 ```
 
-A car suspension is this system. The body is the mass, the spring carries its weight, and the shock absorber gives the damping. With too little damping (worn shock absorbers) the car bounces several times after a bump. With too much, every bump passes hard into the body.
+A car suspension is this system: the body is the mass, the spring carries its weight, the shock absorber gives the damping. Too little damping (worn shock absorbers) and the car bounces several times after a bump; too much, and every bump passes hard into the body.
 
 The three terms are:
 
@@ -188,7 +188,7 @@ For $m = 1 \, \text{kg}$, $k = 10 \, \text{N/m}$ and $b = 0.5 \, \text{N} \cdot 
 
 <Tabs>
 <TabItem label="Underdamped">
-When $\zeta < 1$: the system oscillates with exponentially decaying amplitude. Most mechanical and electrical systems fall here. The lower $\zeta$ is, the more oscillations you see before it settles.
+When $\zeta < 1$: the system oscillates with exponentially decaying amplitude, and the lower $\zeta$, the more swings before it settles. Most mechanical and electrical systems fall here.
 
 $$x(t) = A e^{-\zeta\omega_n t}\cos(\omega_d t + \phi)$$
 
@@ -251,9 +251,7 @@ plt.show()
 <InArticleAd />
 
 
-Most differential equations have no solution that can be written as a formula. A computer solves them in small steps of time.
-
-The simplest way to do this is **Euler's method**:
+Most differential equations have no solution that can be written as a formula. A computer solves them in small steps of time, and the simplest way is **Euler's method**:
 
 <Steps>
 
@@ -383,7 +381,7 @@ plt.show()
 
 Euler's method is simple, but it has two common problems.
 
-**Instability.** For the RC circuit, each Euler step multiplies the remaining gap by $(1 - \Delta t/\tau)$. With a small step this factor is just below 1 and the gap shrinks smoothly. With $\Delta t$ larger than $\tau$ the factor is negative: the result jumps past the input and swings from side to side. With $\Delta t$ larger than $2\tau$ every step lands further away, and the result grows without limit although the real circuit is calm. So you need $\Delta t < 2\tau$ for stability, and a much smaller step for accuracy. Stiff systems, which have very fast and very slow parts together, can need steps too small to be practical.
+**Instability.** For the RC circuit, each Euler step multiplies the remaining gap by $(1 - \Delta t/\tau)$. With a small step this factor is just below 1 and the gap shrinks smoothly. With $\Delta t > \tau$ it is negative and the result swings past the input from side to side; with $\Delta t > 2\tau$ each step lands further away and the result grows without limit, although the real circuit is calm. So you need $\Delta t < 2\tau$ for stability, and a much smaller step for accuracy. Stiff systems, with very fast and very slow parts together, can need steps too small to be practical.
 
 **Drift.** Euler's method adds a small error at each step. For the spring-mass system it slowly adds energy: with no damping the swings grow when they should stay constant, and with damping they die out too slowly. Better methods such as Runge-Kutta, covered in the lesson on [numerical methods](/education/applied-mathematics/numerical-methods-computation/), fix this.
 
