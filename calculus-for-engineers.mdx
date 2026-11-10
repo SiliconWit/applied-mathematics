@@ -277,21 +277,29 @@ $$\int_a^b f(x) \, dx \approx \sum_{i=0}^{n-1} \frac{f(x_i) + f(x_{i+1})}{2} \De
 ```python
 import numpy as np
 
-# Simulated sensor data: temperature readings every 1 second
-t = np.arange(0, 60, 1.0)          # time in seconds
-T = 90 * np.exp(-0.05 * t) + 22    # cooling curve (C)
+# Simulated sensor data: the coffee above, one reading every minute
+t = np.arange(0, 60, 1.0)            # time in minutes
+T = 22 + 68 * np.exp(-0.05 * t)      # cooling curve (C)
 
-# Numerical derivative: rate of cooling (C/s)
+# Numerical derivative: rate of cooling (C/min)
 dT_dt = np.gradient(T, t)
 
-# Numerical integral: total "degree-seconds" of cooling
+# Numerical integral: total "degree-minutes" above room temperature
 # (useful for thermal energy calculations)
 total = np.trapz(T - 22, t)
 
-print(f"Initial cooling rate: {dT_dt[0]:.2f} C/s")
-print(f"Cooling rate at t=30s: {dT_dt[30]:.2f} C/s")
-print(f"Integrated thermal energy (proportional): {total:.1f} degree-seconds")
+print(f"Initial cooling rate: {dT_dt[0]:.2f} C/min")
+print(f"Cooling rate at t=30 min: {dT_dt[30]:.2f} C/min")
+print(f"Integrated thermal energy (proportional): {total:.1f} degree-minutes")
 ```
+
+```text
+Initial cooling rate: -3.32 C/min
+Cooling rate at t=30 min: -0.76 C/min
+Integrated thermal energy (proportional): 1289.1 degree-minutes
+```
+
+The exact slope at the start is $-3.4$ °C per minute. The first value is a little smaller because at the first reading `np.gradient` can only look one minute forward.
 
 NumPy's `np.gradient()` computes the central difference (a one-sided difference at the two end points), and `np.trapz()` computes the trapezoidal integral. In NumPy 2.0 and later, `np.trapz` is named `np.trapezoid`. These two functions cover most of the numerical calculus in everyday work.
 

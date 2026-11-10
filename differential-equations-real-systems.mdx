@@ -221,10 +221,14 @@ damping_cases = {
 }
 
 plt.figure(figsize=(10, 6))
+# Every case starts from rest: x(0)=1, v(0)=0
 for label, zeta in damping_cases.items():
     if zeta < 1:
         omega_d = omega_n * np.sqrt(1 - zeta**2)
-        x = np.exp(-zeta * omega_n * t) * np.cos(omega_d * t)
+        # the sine term makes the starting speed zero
+        x = np.exp(-zeta * omega_n * t) * (
+            np.cos(omega_d * t)
+            + zeta * omega_n / omega_d * np.sin(omega_d * t))
     elif zeta == 1:
         x = (1 + omega_n * t) * np.exp(-omega_n * t)
     else:
