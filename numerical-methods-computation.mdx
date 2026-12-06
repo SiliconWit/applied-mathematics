@@ -497,6 +497,108 @@ print(f"Fixed: {temperature_fixed} tenths of a C")   # 805
 
 The fixed-point version uses only integer multiplication and division, so it runs fast on any processor. Its only error is the final rounding down (less than $0.1 \, ^\circ\text{C}$ here). The product $4095 \times 3300$ does not fit in 16 bits (largest value 65,535), so use a 32-bit integer for it.
 
+## Practice problems
+
+Each problem uses one method of this lesson where no formula gives the answer: root finding for an implicit equation, Simpson's rule for logged readings, and RK4 for a nonlinear ODE.
+
+### Problem 1: Friction factor of a pumped water main
+
+A borehole pump pushes water through a 250 m steel main to a storage tank. To size the pump, the engineer needs the friction factor $f$ of the pipe. The Colebrook equation gives it, but only implicitly: $f$ appears on both sides, so it must be found as a root.
+
+**Given:**
+- Pipe diameter $D = 0.10$ m, roughness $\varepsilon = 0.045$ mm, length 250 m
+- Water speed $v = 2.0$ m/s, kinematic viscosity $\nu = 1.0 \times 10^{-6}$ m²/s
+- With $x = 1/\sqrt{f}$, solve $g(x) = x + 2\log_{10}\left(\dfrac{\varepsilon}{3.7D} + \dfrac{2.51\,x}{Re}\right) = 0$
+- Head loss $h_f = f \dfrac{L}{D}\dfrac{v^2}{2g}$, with $g = 9.81$ m/s²
+
+**Find:** the Reynolds number, the friction factor, the number of steps that bisection and Newton's method need, and the head loss.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Reynolds number.** $Re = vD/\nu = 2.0 \times 0.10 / 10^{-6} = 200\,000$, so the flow is turbulent and Colebrook applies. ✅
+
+2. **Bracket the root.** $g(1) = -6.74$ and $g(20) = 13.14$ have opposite signs, so a root lies between. ✅
+
+3. **Bisection.** Halving $[1, 20]$ until the interval is below $10^{-6}$ takes 25 steps and gives $x = 7.3402$. ✅
+
+4. **Newton's method.** From $x_0 = 1$ the guesses are 7.2379, 7.3402, 7.3402: four steps to a change below $10^{-10}$. So $f = 1/x^2 = 0.01856$. ✅
+
+5. **Head loss.**
+
+   $$h_f = 0.01856 \times \frac{250}{0.10} \times \frac{2.0^2}{2 \times 9.81} = 9.46 \text{ m}$$ ✅
+
+6. **Answer and check.** <span data-check="200000" data-unit="" data-label="Reynolds number" /> <span data-check="0.01856" data-unit="" data-label="Friction factor" data-tol="0.00002" /> <span data-check="9.46" data-unit="m" data-label="Head loss in the main" /> The friction factor is 0.0186, and friction in the main costs the pump 9.46 m of head. Newton's method needed 4 steps where bisection needed 25. Check: the Swamee-Jain formula, an explicit fit to Colebrook, gives 0.0187, within 0.6%. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Water delivered by the borehole pump in one hour
+
+The same pump has a flow meter that logs once every 5 minutes. The water board bills by volume, so the operator must add up the readings of the first hour after start-up. The flow rises, levels off and then falls slowly as the borehole level drops.
+
+**Given:**
+- Readings at $t = 0, 5, 10, \dots, 60$ min (13 readings, 12 strips of 300 s)
+- Flow (L/s): 0.0, 4.2, 6.8, 8.1, 8.6, 8.8, 8.9, 8.9, 8.8, 8.6, 8.3, 7.9, 7.4
+
+**Find:** the volume from the trapezoidal rule and from Simpson's rule, and the difference between them.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Trapezoidal rule.** $\Delta t = 300$ s:
+
+   $$V \approx 300\left[\tfrac{1}{2}(0.0 + 7.4) + (4.2 + 6.8 + \cdots + 7.9)\right] = 27\,480 \text{ L}$$ ✅
+
+2. **Simpson's rule.** 12 strips is an even number, so it applies. Odd readings get weight 4, inner even readings weight 2:
+
+   $$V \approx \frac{300}{3}\left[0.0 + 4(4.2 + 8.1 + 8.8 + 8.9 + 8.6 + 7.9) + 2(6.8 + 8.6 + 8.9 + 8.8 + 8.3) + 7.4\right] = 27\,620 \text{ L}$$ ✅
+
+3. **Difference.** $27\,480 - 27\,620 = -140$ L, or $-0.51\%$. ✅
+
+4. **Answer and check.** <span data-check="27480" data-unit="L" data-label="Volume, trapezoidal rule" /> <span data-check="27620" data-unit="L" data-label="Volume, Simpson's rule" /> The pump delivered about 27.6 m³ in the first hour. The trapezoidal rule gives 140 L less. Check: during start-up the flow curve bends down (it rises fast, then levels off), and straight lines cut under such a curve, so the trapezoidal result should be the lower one, and it is. A difference of 0.5% is below the accuracy of most flow meters, so either rule is good enough for the bill. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Draining a water tower tank, with Euler and RK4
+
+The 2 m diameter tank of a water tower drains through a 50 mm outlet for cleaning. Torricelli's law makes the ODE nonlinear: the outflow goes with the square root of the level. It has an exact solution, so you can see the real error of each solver.
+
+**Given:**
+- Tank area $A = \pi \times 1.0^2$ m², outlet area $a = \pi \times 0.025^2$ m², discharge coefficient 0.6
+- $\dfrac{dh}{dt} = -c\sqrt{h}$ with $c = 0.6\,\dfrac{a}{A}\sqrt{2g} = 0.001661$ m$^{1/2}$/s
+- Start level $h_0 = 3.0$ m; exact solution $\sqrt{h} = \sqrt{h_0} - ct/2$
+
+**Find:** the time to drain to 1.0 m, and the error of Euler and RK4 at $t = 600$ s with steps of 60 s and 30 s.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Time to 1.0 m (exact).**
+
+   $$t = \frac{2(\sqrt{3.0} - \sqrt{1.0})}{0.001661} = 881 \text{ s} = 14.7 \text{ min}$$ ✅
+
+2. **Exact level at 600 s.** $h = (\sqrt{3.0} - 0.001661 \times 600/2)^2 = 1.5221$ m. ✅
+
+3. **Euler.** With a 60 s step it gives 1.5009 m, 21.2 mm low. With a 30 s step, 1.5116 m, 10.5 mm low. Half the step, half the error. ✅
+
+4. **RK4.** With a 60 s step it gives 1.5221 m, with an error of only $4.6 \times 10^{-5}$ mm. With a 30 s step the error is $2.9 \times 10^{-6}$ mm, 16 times smaller. ✅
+
+5. **Answer and check.** <span data-check="881" data-unit="s" data-label="Time to drain to 1.0 m" /> <span data-check="-21.2" data-unit="mm" data-label="Euler error at 600 s, 60 s step" /> <span data-check="1.5221" data-unit="m" data-label="Level at 600 s" /> The tank falls from 3.0 m to 1.0 m in about 14.7 minutes. Euler with a 60 s step is 21 mm off after 10 minutes; RK4 with the same step is exact to far better than a millimetre. Check: Euler errors halve with the step (first order) and RK4 errors fall 16 times (fourth order), as this lesson says. Euler is low because the outflow is fastest at the start of each step, and Euler uses that rate for the whole step. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
