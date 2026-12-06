@@ -445,6 +445,119 @@ A differential equation turns a physical law into a prediction. The process:
 5. **Validate** by comparing the predictions to measured data
 
 </Steps>
+
+## Practice problems
+
+Each problem writes a physical law as an ODE and reads the answer from its solution: the time constant for first-order systems, and the natural frequency and damping ratio for a second-order one.
+
+### Problem 1: How long to wait for a temperature probe
+
+A technician checks the water of a hot-water tank with a hand probe. The probe was at room temperature and is put into the water. It is a first-order system: its reading moves toward the water temperature at a rate proportional to the gap.
+
+**Given:**
+- Probe time constant $\tau = 4.0$ s
+- Probe starts at 20 °C; water at 80 °C
+- $T(t) = T_\text{water} + (T_0 - T_\text{water})e^{-t/\tau}$
+
+**Find:** the reading after 2 s, and the time until the reading is within 0.5 °C of the water.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Reading after 2 s.**
+
+   $$T(2) = 80 + (20 - 80)e^{-2/4} = 80 - 60 \times 0.607 = 43.6 \text{ °C}$$
+
+   The reading is still 36.4 °C too low. ✅
+
+2. **Time to within 0.5 °C.** The gap must fall from 60 °C to 0.5 °C:
+
+   $$60\,e^{-t/4} = 0.5 \quad\Rightarrow\quad t = 4 \ln\frac{60}{0.5} = 19.1 \text{ s}$$ ✅
+
+3. **Check with Euler's method.** Twenty Euler steps of 0.1 s give 43.8 °C at 2 s, slightly above the exact 43.6 °C, as expected: Euler uses the slope at the start of each step, which is the steepest. ✅
+
+4. **Answer and check.** <span data-check="43.6" data-unit="°C" data-label="Reading after 2 s" /> <span data-check="19.1" data-unit="s" data-label="Time to within 0.5 °C" /> After 2 s the probe reads only 43.6 °C; the technician must wait about 19 s, almost five time constants, for a reading within 0.5 °C. Check: the rule of five time constants for "within 1%" gives 20 s, and 0.5 °C is 0.8% of the 60 °C step, so 19 s fits. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: When is a motor cool enough to service?
+
+A 15 kW pump motor is switched off for maintenance. Its frame is at 95 °C and the plant room is at 25 °C. The fitter may touch it at 40 °C. One reading after 20 minutes gives the cooling constant of Newton's law.
+
+**Given:**
+- $T_0 = 95$ °C, $T_\text{ambient} = 25$ °C
+- Reading after 20 min: 70 °C
+- Safe-to-touch limit 40 °C
+- $T(t) = T_\text{ambient} + (T_0 - T_\text{ambient})e^{-kt}$
+
+**Find:** the cooling constant $k$, the time constant, and the time after switch-off when the frame reaches 40 °C.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Cooling constant.** At 20 min the gap is 45 °C out of 70 °C:
+
+   $$k = -\frac{1}{20}\ln\frac{70 - 25}{95 - 25} = -\frac{1}{20}\ln(0.643) = 0.0221 \text{ per min}$$ ✅
+
+2. **Time constant.** $\tau = 1/k = 45.3$ min. ✅
+
+3. **Time to 40 °C.** The gap must fall from 70 °C to 15 °C:
+
+   $$t = \frac{1}{k}\ln\frac{70}{15} = 45.3 \times 1.540 = 69.7 \text{ min}$$ ✅
+
+4. **Answer and check.** <span data-check="0.0221" data-unit="1/min" data-label="Cooling constant" data-tol="0.0002" /> <span data-check="45.3" data-unit="min" data-label="Time constant" /> <span data-check="69.7" data-unit="min" data-label="Time to reach 40 °C" /> The motor cools with a time constant of about 45 minutes and reaches 40 °C about 70 minutes after switch-off. Check: in the first 20 minutes it lost 25 °C; the next 30 °C takes 50 more minutes, because the rate falls as the gap closes. A fan on the frame raises $k$ and shortens the wait. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Ringing of a compressor on rubber mounts
+
+A 120 kg air compressor stands on four rubber mounts. When the motor starts, the frame is pushed 2 mm to one side and then rings. The maintenance team wants to know the ringing frequency and how long it lasts, using the spring-mass model.
+
+**Given:**
+- Mass $m = 120$ kg
+- Total stiffness of the mounts $k = 4.8 \times 10^5$ N/m
+- Total damping $b = 1200$ N·s/m
+- Start: $x(0) = 2$ mm, $\dot{x}(0) = 0$
+
+**Find:** the natural frequency, the damping ratio, the damped period, and the time for the swing to fall to 5% of the start.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Natural frequency.**
+
+   $$\omega_n = \sqrt{\frac{4.8 \times 10^5}{120}} = 63.2 \text{ rad/s} = 10.07 \text{ Hz}$$ ✅
+
+2. **Damping ratio.**
+
+   $$\zeta = \frac{1200}{2\sqrt{4.8 \times 10^5 \times 120}} = 0.079$$
+
+   Far below 1, so the frame rings. ✅
+
+3. **Damped period.** $\omega_d = \omega_n\sqrt{1 - \zeta^2} = 63.0$ rad/s, so $T_d = 2\pi/\omega_d = 0.0997$ s. ✅
+
+4. **Time to 5%.** The envelope is $e^{-\zeta\omega_n t}$:
+
+   $$t = \frac{\ln(1/0.05)}{\zeta\omega_n} = \frac{3.00}{0.079 \times 63.2} = 0.599 \text{ s}$$
+
+   A simulation with `solve_ivp` agrees: the last peak above 0.1 mm (5% of 2 mm) is at 0.598 s. ✅
+
+5. **Answer and check.** <span data-check="10.07" data-unit="Hz" data-label="Natural frequency" /> <span data-check="0.079" data-unit="" data-label="Damping ratio" data-tol="0.001" /> <span data-check="0.599" data-unit="s" data-label="Time to fall to 5%" /> The frame rings at about 10 Hz, with a damping ratio of 0.079, and the swing falls to 5% in about 0.6 s, after about six cycles. Check: the damping ratio is the same as in the example of this lesson ($\zeta = 0.079$), because $b/\sqrt{km}$ is the same ratio; so it also swings many times. Damping is small, so the damped and natural frequencies differ by only 0.3%. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
