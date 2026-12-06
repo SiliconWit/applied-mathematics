@@ -373,6 +373,103 @@ print(f"Member 2 force: {T[1]:.1f} N")
 
 Each member carries $577.4 \, \text{N}$. You can check by hand: the truss is symmetric, so the two forces are equal, and the vertical equation gives $2T \sin 60° = 1000$, so $T = 1000 / (2 \times 0.866) = 577.4 \, \text{N}$. The pin is above the supports and the load points down, so the members push up on the pin: both are in compression.
 
+## Practice problems
+
+Each problem writes a real system as $A\mathbf{x} = \mathbf{b}$ or as an eigenvalue problem, solves it with `np.linalg`, and checks the result by hand.
+
+### Problem 1: Forces in an uneven bracket for a chain hoist
+
+A chain hoist hangs from a pin joint held by two steel members, like the truss of this lesson. The wall layout forces the members to different angles, so the symmetry shortcut no longer works. The matrix method does.
+
+**Given:**
+- Member 1 at $\alpha = 40°$, member 2 at $\beta = 110°$ from the horizontal
+- Load on the pin $F = 2400$ N, downward
+- Force balance on the pin: $\begin{bmatrix} \cos\alpha & \cos\beta \\ \sin\alpha & \sin\beta \end{bmatrix} \begin{bmatrix} T_1 \\ T_2 \end{bmatrix} = \begin{bmatrix} 0 \\ F \end{bmatrix}$
+
+**Find:** the determinant of the matrix and the force in each member.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **The matrix.**
+
+   $$A = \begin{bmatrix} 0.7660 & -0.3420 \\ 0.6428 & 0.9397 \end{bmatrix}$$ ✅
+
+2. **Determinant.** $\det A = 0.7660 \times 0.9397 - (-0.3420)(0.6428) = 0.940$. It equals $\sin(\beta - \alpha) = \sin 70°$, and it is not zero, so one solution exists. ✅
+
+3. **Solve.** `np.linalg.solve(A, [0, 2400])` gives $T_1 = 873.5$ N and $T_2 = 1956.5$ N. ✅
+
+4. **Answer and check.** <span data-check="0.940" data-unit="" data-label="Determinant" /> <span data-check="873.5" data-unit="N" data-label="Force in member 1" /> <span data-check="1956.5" data-unit="N" data-label="Force in member 2" /> Member 1 carries 874 N and member 2 carries 1957 N, both pushing up on the pin (compression). Check: horizontal, $873.5 \times 0.766 = 669.1$ N and $1956.5 \times 0.342 = 669.1$ N cancel. The steeper member carries more, because it is nearer the line of the load. If the two members were parallel, $\sin(\beta - \alpha) = 0$ and no balance would exist. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Two unequal batteries in parallel on a solar system
+
+A small solar system for a clinic runs its night load from two 12 V batteries in parallel. One is new and one is older, so their voltages and internal resistances differ. Mesh analysis gives how the load current divides, the same method as the two-loop circuit of this lesson.
+
+**Given:**
+- Battery A: 12.8 V, internal resistance 0.05 Ω
+- Battery B: 12.5 V, internal resistance 0.08 Ω
+- Load: 0.5 Ω
+- Mesh 1 runs through both batteries ($I_1$); mesh 2 through battery B and the load ($I_2$):
+
+  $$\begin{bmatrix} 0.13 & -0.08 \\ -0.08 & 0.58 \end{bmatrix} \begin{bmatrix} I_1 \\ I_2 \end{bmatrix} = \begin{bmatrix} 0.3 \\ 12.5 \end{bmatrix}$$
+
+**Find:** the current from each battery, the load current, and the load voltage.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Determinant.** $0.13 \times 0.58 - 0.08^2 = 0.069$, not zero. ✅
+
+2. **Solve.** $I_1 = 17.01$ A and $I_2 = 23.90$ A. ✅
+
+3. **Battery currents.** Battery A gives $I_1 = 17.01$ A. Battery B carries $I_2 - I_1 = 6.88$ A, also out of its positive terminal. The load takes $I_2 = 23.90$ A. ✅
+
+4. **Load voltage.** $V = 23.90 \times 0.5 = 11.95$ V. ✅
+
+5. **Answer and check.** <span data-check="17.01" data-unit="A" data-label="Current from battery A" /> <span data-check="6.88" data-unit="A" data-label="Current from battery B" /> <span data-check="11.95" data-unit="V" data-label="Load voltage" /> The new battery gives 17.0 A and the older one only 6.9 A; the load gets 23.9 A at 11.95 V. Check: both batteries must show the same terminal voltage, and they do: $12.8 - 0.05 \times 17.01 = 11.95$ V and $12.5 - 0.08 \times 6.88 = 11.95$ V. The new battery does 71% of the work, so it ages faster. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Natural frequencies of a two-storey building
+
+An engineer checks whether the floors of a two-storey office block could resonate with a machine on the roof. Each floor is a mass, and the columns of each storey act as a spring. The natural frequencies are the square roots of the eigenvalues of $M^{-1}K$, and the eigenvectors are the mode shapes.
+
+**Given:**
+- Floor masses $m_1 = m_2 = 10\,000$ kg
+- Storey stiffness $k_1 = k_2 = 2 \times 10^7$ N/m
+- $M = \begin{bmatrix} m & 0 \\ 0 & m \end{bmatrix}$, $\quad K = \begin{bmatrix} 2k & -k \\ -k & k \end{bmatrix}$
+
+**Find:** the two natural frequencies in Hz and the two mode shapes.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Eigenvalue problem.** $M^{-1}K = \dfrac{k}{m}\begin{bmatrix} 2 & -1 \\ -1 & 1 \end{bmatrix}$ with $k/m = 2000$ s$^{-2}$. ✅
+
+2. **Eigenvalues.** $\det\left(\begin{bmatrix} 2 & -1 \\ -1 & 1 \end{bmatrix} - \mu I\right) = \mu^2 - 3\mu + 1 = 0$ gives $\mu = 0.382$ and $2.618$. So $\omega^2 = 763.9$ and $5236$ s$^{-2}$, the same values that `np.linalg.eig` returns. ✅
+
+3. **Frequencies.** $\omega_1 = 27.64$ rad/s, $f_1 = 4.40$ Hz; $\omega_2 = 72.36$ rad/s, $f_2 = 11.52$ Hz. ✅
+
+4. **Mode shapes.** Scaled to 1 at the first floor: mode 1 is $(1, 1.618)$, both floors moving the same way, the roof more; mode 2 is $(1, -0.618)$, the floors moving against each other. ✅
+
+5. **Answer and check.** <span data-check="4.40" data-unit="Hz" data-label="First natural frequency" /> <span data-check="11.52" data-unit="Hz" data-label="Second natural frequency" /> <span data-check="1.618" data-unit="" data-label="Roof motion in mode 1, per unit of floor 1" /> The building sways at 4.40 Hz with both floors together, and at 11.52 Hz with the floors against each other. A roof fan turning near 264 rpm (4.4 Hz) or 691 rpm (11.5 Hz) must be avoided or isolated. Check: the first frequency is below that of one storey alone, $\sqrt{k/m}/2\pi = 7.12$ Hz, because two storeys in series are softer; the second is above it. ✅
+
+</Steps>
+
+</details>
+
 ## Summary
 
 <InArticleAd />
