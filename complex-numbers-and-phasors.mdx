@@ -422,6 +422,106 @@ plt.show()
   </Card>
 </CardGrid>
 
+## Practice problems
+
+Each problem turns an AC question into complex arithmetic: impedances add as complex numbers, the voltage divider gives a transfer function, and the angle of a phasor gives the timing.
+
+### Problem 1: A bearing tone through the filter of a pump vibration sensor
+
+A vibration sensor on a pump feeds an ADC through the RC low-pass filter of the worked example. A worn bearing makes a tone at 5 kHz, well above the cutoff. The engineer wants to know how much of that tone still reaches the ADC, and how late it arrives.
+
+**Given:**
+- $R = 10$ kΩ, $C = 10$ nF, so $f_c = 1592$ Hz
+- Bearing tone $f = 5000$ Hz, 2.0 V peak at the filter input
+- $H(j\omega) = 1/(1 + j\omega RC)$
+
+**Find:** the gain $|H|$ (as a ratio and in dB), the phase, the output amplitude, and the time delay of the tone.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **The product $\omega RC$.** $\omega = 2\pi \times 5000 = 31\,416$ rad/s, so $\omega RC = 31\,416 \times 10^{-4} = 3.142$. ✅
+
+2. **Gain.**
+
+   $$|H| = \frac{1}{\sqrt{1 + 3.142^2}} = 0.303, \qquad 20\log_{10}(0.303) = -10.4 \text{ dB}$$ ✅
+
+3. **Phase.** $\angle H = -\arctan(3.142) = -72.3°$. ✅
+
+4. **Output and delay.** The output is $2.0 \times 0.303 = 0.607$ V peak. A phase of 72.3° at 5 kHz is a delay of $(72.3/360) \times (1/5000) = 40.2 \, \mu\text{s}$. ✅
+
+5. **Answer and check.** <span data-check="0.303" data-unit="" data-label="Gain at 5 kHz" /> <span data-check="-72.3" data-unit="°" data-label="Phase at 5 kHz" /> <span data-check="0.607" data-unit="V" data-label="Output amplitude" /> The filter passes about 30% of the bearing tone (about $-10$ dB), 72° late, so 0.61 V of the 2 V tone reaches the ADC. Check: far above the cutoff the gain is close to $1/(\omega RC) = 0.318$, and the phase moves toward $-90°$; 0.303 and $-72°$ fit that. A single RC stage is a weak filter for a tone only three times above the cutoff. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Current and power factor of a workshop motor
+
+A single-phase motor in a workshop can be modelled, at full load, as a resistor in series with an inductor. Its current is larger than its real power suggests, because the current is late on the voltage. Phasors give the size of the current and the angle in one division.
+
+**Given:**
+- Supply 230 V RMS at 50 Hz, taken as the reference phasor $230\angle 0°$
+- Motor model: $R = 8 \, \Omega$ in series with $L = 30$ mH
+- Use RMS phasors: real power $P = \text{Re}(\tilde{V}\tilde{I}^*)$
+
+**Find:** the impedance, the current (size and angle), the real power, and the power factor $\cos\phi$.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Impedance.** $X_L = \omega L = 2\pi \times 50 \times 0.030 = 9.42 \, \Omega$, so
+
+   $$Z = 8 + j9.42 \, \Omega = 12.36 \angle 49.7° \, \Omega$$ ✅
+
+2. **Current.** Divide the magnitudes and subtract the angles:
+
+   $$\tilde{I} = \frac{230 \angle 0°}{12.36 \angle 49.7°} = 18.60 \angle -49.7° \text{ A}$$ ✅
+
+3. **Power.** $\tilde{V}\tilde{I}^* = 230 \times 18.60 \angle 49.7° = 2769 + j3262$ VA. The real part, 2769 W, is the power that does work. ✅
+
+4. **Power factor.** $\cos(49.7°) = 0.647$. ✅
+
+5. **Answer and check.** <span data-check="12.36" data-unit="Ω" data-label="Size of the impedance" /> <span data-check="18.60" data-unit="A" data-label="Motor current" /> <span data-check="2769" data-unit="W" data-label="Real power" /> <span data-check="0.647" data-unit="" data-label="Power factor" /> The motor draws 18.6 A, 49.7° behind the voltage, and uses 2.77 kW of real power, a power factor of 0.65. Check: the real power is also $I^2R = 18.60^2 \times 8 = 2769$ W, because only the resistor turns power into work. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A capacitor to correct the power factor
+
+The supply company charges extra when the power factor is below 0.95, and the large current heats the cable. A capacitor in parallel with the motor of the previous problem draws a current 90° ahead of the voltage, which cancels part of the late motor current.
+
+**Given:**
+- Motor of the previous problem: $P = 2769$ W, reactive power $Q = 3262$ var, current 18.60 A
+- Target power factor 0.95, supply 230 V RMS at 50 Hz
+- A capacitor takes reactive power $Q_C = V^2 \omega C$
+
+**Find:** the capacitance for a power factor of 0.95, and the new supply current.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Reactive power allowed at 0.95.** $Q_\text{new} = P \tan(\arccos 0.95) = 2769 \times 0.329 = 910$ var. ✅
+
+2. **Capacitor.** It must supply $3262 - 910 = 2352$ var:
+
+   $$C = \frac{2352}{230^2 \times 2\pi \times 50} = 141.5 \, \mu\text{F}$$ ✅
+
+3. **New supply current.** Add the two current phasors: $\tilde{I} = \tilde{V}/Z + j\omega C \tilde{V}$. The size is 12.67 A, and $2769 / (230 \times 12.67) = 0.95$, as required. ✅
+
+4. **Answer and check.** <span data-check="141.5" data-unit="μF" data-label="Correction capacitor" /> <span data-check="12.67" data-unit="A" data-label="Supply current after correction" /> A 141.5 μF capacitor in parallel brings the power factor to 0.95 and cuts the supply current from 18.6 A to 12.7 A. The motor itself sees no change. Check: a full correction to a power factor of 1 needs 196.3 μF and gives 12.04 A, which is $P/V$; the last 0.05 of power factor costs 55 μF more for only 0.6 A less, so 0.95 is the usual target. ✅
+
+</Steps>
+
+</details>
+
 ## Summary
 
 <InArticleAd />
