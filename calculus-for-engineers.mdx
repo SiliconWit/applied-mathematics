@@ -303,6 +303,113 @@ The exact slope at the start is $-3.4$ °C per minute. The first value is a litt
 
 NumPy's `np.gradient()` computes the central difference (a one-sided difference at the two end points), and `np.trapz()` computes the trapezoidal integral. In NumPy 2.0 and later, `np.trapz` is named `np.trapezoid`. These two functions cover most of the numerical calculus in everyday work.
 
+## Practice problems
+
+Each problem uses one tool of this lesson on a real reading: the integral for energy, the chain rule for sensor sensitivity, and finite differences for a rate from data.
+
+### Problem 1: Daily energy from a rooftop solar panel
+
+A rooftop panel on a farm office feeds a battery bank. On a clear day its power follows the half-sine model of this lesson. The logger also records the power once every hour, so you can compare the formula with the trapezoidal rule on real readings.
+
+**Given:**
+- Peak power at noon $P_\text{max} = 350$ W
+- Daylight $T = 11$ h, with $P(t) = P_\text{max} \sin(\pi t / T)$
+- Logger readings every 1 h from $t = 0$ to $t = 11$ h (12 readings)
+
+**Find:** the energy of the day from the integral, the equivalent hours at full power, and the energy from the trapezoidal rule on the hourly readings.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Energy from the integral.** Use the result of the worked example:
+
+   $$E = P_\text{max} \cdot \frac{2T}{\pi} = 350 \times \frac{2 \times 11}{\pi} = 2451 \text{ Wh}$$ ✅
+
+2. **Equivalent hours at full power.** $2T/\pi = 22/\pi = 7.00$ h. The panel collects as much as 7 hours at 350 W. ✅
+
+3. **Trapezoidal rule on the readings.** Compute $P$ at $t = 0, 1, \dots, 11$ h and apply the rule with $\Delta t = 1$ h (`np.trapz(P, t)`). The sum is 2434 Wh, 0.68% below the exact value. ✅
+
+4. **Answer and check.** <span data-check="2451" data-unit="Wh" data-label="Energy from the integral" /> <span data-check="7.00" data-unit="h" data-label="Equivalent hours at full power" /> <span data-check="2434" data-unit="Wh" data-label="Energy from hourly readings" /> The panel collects about 2.45 kWh on a clear day, the same as 7 hours at full power. Check: the straight lines of the trapezoidal rule cut under a curve that bends down, so its result must be a little low, and it is, by less than 1%. Hourly readings are enough for an energy log. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Thermistor sensitivity in a cold room
+
+The thermistor circuit of this lesson now watches a cold room for vaccines, held at 4 °C. The sensitivity at 25 °C is known, but the room never sits at 25 °C. The chain rule gives the sensitivity where the sensor really works.
+
+**Given:**
+- $R_0 = R_\text{ref} = 10$ kΩ, $\beta = 3950$, $T_0 = 298.15$ K, $V_\text{cc} = 3.3$ V
+- Room temperature 4 °C, so $T = 277.15$ K
+- $dR/dT = -\beta R / T^2$ and $dV/dR = V_\text{cc} R_\text{ref} / (R + R_\text{ref})^2$
+- 12-bit ADC with a 3.3 V range: one step is $3.3/4096 = 0.806$ mV
+
+**Find:** the thermistor resistance, the sensitivity $dV/dT$ at 4 °C, and the temperature change that one ADC step represents.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Resistance at 4 °C.**
+
+   $$R = 10\,000 \, e^{3950\,(1/277.15 - 1/298.15)} = 27\,288 \, \Omega$$ ✅
+
+2. **First link.** $dR/dT = -3950 \times 27\,288 / 277.15^2 = -1403 \, \Omega$ per degree. ✅
+
+3. **Second link.** $dV/dR = 3.3 \times 10\,000 / (37\,288)^2 = 23.7 \, \mu\text{V}$ per ohm. ✅
+
+4. **Chain rule.**
+
+   $$\frac{dV}{dT} = 23.7 \, \mu\text{V}/\Omega \times (-1403 \, \Omega/\text{K}) = -33.3 \text{ mV per degree}$$
+
+   A finite difference of the full formula, from 3.99 °C to 4.01 °C, gives the same $-33.3$ mV per degree. ✅
+
+5. **Resolution.** One ADC step is 0.806 mV, so it represents $0.806 / 33.3 = 0.024$ °C. ✅
+
+6. **Answer and check.** <span data-check="27288" data-unit="Ω" data-label="Thermistor resistance at 4 °C" data-tol="5" /> <span data-check="-33.3" data-unit="mV/°C" data-label="Sensitivity at 4 °C" /> <span data-check="0.024" data-unit="°C" data-label="Temperature per ADC step" data-tol="0.001" /> At 4 °C the voltage falls 33.3 mV per degree, and one ADC step is 0.024 °C. Check: the thermistor link is about three times steeper than at 25 °C, but the divider link is about three times flatter, because $R$ is far from $R_\text{ref}$. The two nearly cancel, so the sensitivity is close to the 36.7 mV per degree at 25 °C. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: When will a water tank overflow?
+
+A level sensor on a 3.0 m water tower reports once every minute while a pump fills it. The operator wants a warning before the tank overflows. The sensor gives levels, not a rate, so the rate must come from finite differences.
+
+**Given:**
+- Readings at $t = 0, 1, 2, 3, 4$ min: 2.10, 2.16, 2.23, 2.31, 2.40 m
+- Overflow level 3.0 m
+- Central difference at the inside points, one-sided (backward) difference at the newest point
+
+**Find:** the rise rate at 1, 2 and 3 min, the rate at the newest reading, and the time to overflow at that rate.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Central differences.**
+
+   $$\left.\frac{dh}{dt}\right|_{t=3} \approx \frac{2.40 - 2.23}{2 \times 1} = 0.085 \text{ m/min}$$
+
+   In the same way the rate is 0.065 m/min at 1 min and 0.075 m/min at 2 min. ✅
+
+2. **Rate at the newest reading.** No reading after 4 min exists yet, so use the backward difference: $(2.40 - 2.31)/1 = 0.090$ m/min. ✅
+
+3. **Time to overflow.** The tank has $3.0 - 2.40 = 0.60$ m left:
+
+   $$t_\text{overflow} \approx \frac{0.60}{0.090} = 6.67 \text{ min}$$ ✅
+
+4. **Answer and check.** <span data-check="0.085" data-unit="m/min" data-label="Rise rate at 3 min" /> <span data-check="0.090" data-unit="m/min" data-label="Rise rate at 4 min" /> <span data-check="6.67" data-unit="min" data-label="Time to overflow" /> The level rises about 0.09 m per minute, so at that rate the tank overflows in about 6.7 minutes. Check: the rate grows by 0.010 m/min every minute, so the real time is shorter; if the rate keeps rising, the warning must come sooner, not later. The derivative, not the level, is the number the alarm needs. ✅
+
+</Steps>
+
+</details>
+
 ## Putting It All Together
 
 <InArticleAd />
