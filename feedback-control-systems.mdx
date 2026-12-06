@@ -528,6 +528,105 @@ The loop itself belongs in the firmware of the controller, where its timing is e
 
 </Steps>
 
+## Practice problems
+
+The three problems follow one loop: the heated bed of a 3D printer. They use the steady-state error of P-only control, the Ziegler-Nichols ultimate gain, and integral windup.
+
+### Problem 1: Why a P-only heated bed never reaches 60 °C
+
+A 3D printer heats its aluminium bed to 60 °C for printing PLA. The firmware uses P-only control. The bed loses heat to the room in proportion to the gap, the same first-order plant as the room in this lesson, with other numbers.
+
+**Given:**
+- Plant: $\dot{T} = -0.01(T - 25) + 0.006\,u$, with $T$ in °C, $t$ in s, $u$ in % (0 to 100)
+- Setpoint $r = 60$ °C, controller $u = K_p(r - T)$
+- Gains to compare: $K_p = 10$ and $K_p = 30$
+
+**Find:** the steady temperature and error for each gain, and the gain needed for an error of only 0.5 °C.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Steady state.** Set $\dot{T} = 0$ and put in $u = K_p(r - T)$:
+
+   $$0.01(T - 25) = 0.006 K_p (60 - T) \quad\Rightarrow\quad 60 - T = \frac{0.01 \times 35}{0.01 + 0.006 K_p}$$ ✅
+
+2. **$K_p = 10$.** Error $= 0.35/0.07 = 5.0$ °C, so the bed settles at 55.0 °C with 50% power. The simulation of the loop ends at the same 55.0 °C. ✅
+
+3. **$K_p = 30$.** Error $= 0.35/0.19 = 1.84$ °C, so the bed settles at 58.2 °C. ✅
+
+4. **Gain for 0.5 °C.** $0.35/(0.01 + 0.006 K_p) = 0.5$ gives $K_p = 115$. ✅
+
+5. **Answer and check.** <span data-check="55.0" data-unit="°C" data-label="Bed temperature with Kp = 10" /> <span data-check="58.2" data-unit="°C" data-label="Bed temperature with Kp = 30" /> <span data-check="115" data-unit="" data-label="Kp for a 0.5 °C error" /> The bed settles 5 °C short with $K_p = 10$ and 1.8 °C short with $K_p = 30$; an error of 0.5 °C needs $K_p = 115$. Check: holding 60 °C needs $0.01 \times 35/0.006 = 58.3$% power, and P-only control gives power only while an error remains, so the error can shrink but never vanish. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Ultimate gain of the bed with a slow sensor
+
+The bed thermistor sits in a hole under the plate, so it reports the temperature about 4 s late. The delay limits the gain, as in the delayed room loop of this lesson. Ziegler-Nichols tuning needs the ultimate gain and period.
+
+**Given:**
+- Plant of the previous problem, with a sensor delay of 4.0 s
+- Open loop: $G(s) = \dfrac{0.006\,e^{-4s}}{s + 0.01}$
+- The loop oscillates steadily where the phase of $G$ is $-180°$, at the gain that makes $K_u |G| = 1$
+
+**Find:** the ultimate gain $K_u$, the ultimate period $T_u$, and the Ziegler-Nichols PI gains.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Frequency where the phase is $-180°$.** Solve $\arctan(\omega/0.01) + 4\omega = \pi$. A numerical root finder gives $\omega_u = 0.399$ rad/s, so $T_u = 2\pi/\omega_u = 15.75$ s. ✅
+
+2. **Ultimate gain.**
+
+   $$K_u = \frac{\sqrt{\omega_u^2 + 0.01^2}}{0.006} = 66.5$$ ✅
+
+3. **Check by simulation.** A P-only simulation (time step 0.01 s) near the setpoint holds a steady swing at $K_p = 66.5$ with a period of 15.76 s. At 5% below it the swing dies out, and at 5% above it grows. ✅
+
+4. **PI gains from the table.** $K_p = 0.45 \times 66.5 = 29.9$ and $K_i = 0.54 \times 66.5 / 15.75 = 2.28$ per second. ✅
+
+5. **Answer and check.** <span data-check="66.5" data-unit="" data-label="Ultimate gain" /> <span data-check="15.75" data-unit="s" data-label="Ultimate period" /> <span data-check="29.9" data-unit="" data-label="Ziegler-Nichols Kp" /> <span data-check="2.28" data-unit="1/s" data-label="Ziegler-Nichols Ki" /> The loop becomes unstable above $K_p = 66.5$, with a 15.75 s swing. Check: the 0.5 °C target of the previous problem needs $K_p = 115$, well above 66.5, so P-only control cannot meet it at any stable gain. The integral term is required, and the table gives $K_p = 29.9$, $K_i = 2.28$. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Integral windup on a cold start
+
+The printer starts with the bed at room temperature, 25 °C. For most of the warm-up the heater is at 100%, while the error stays large. Without a limit, the integral grows all that time. Compare the PI controller of the previous problem with and without a clamp on the integral.
+
+**Given:**
+- Plant and 4.0 s sensor delay of the previous problems; start at 25 °C, setpoint 60 °C
+- PI controller: $K_p = 29.9$, $K_i = 2.28$ per second; output limited to 0 to 100%
+- Clamp: limit the integral so that $K_i \int e\,dt$ stays within ±100%, that is ±43.9 °C·s
+- Euler simulation with a time step of 0.01 s for 900 s
+
+**Find:** the peak temperature and the time to stay within 0.5 °C of 60 °C, with the clamp and without it.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Clamp limit.** $100 / 2.28 = 43.9$ °C·s. ✅
+
+2. **With the clamp.** The bed first reaches 60 °C at 87.6 s, peaks at 61.5 °C at 96.1 s, and stays within 0.5 °C after 104.3 s. ✅
+
+3. **Without the clamp.** The same rise to 60 °C at 87.6 s, but the integral has grown through the whole warm-up, so the heater stays at full power long after the setpoint. The bed peaks at 77.5 °C at 207.8 s and stays within 0.5 °C only after 328.9 s. ✅
+
+4. **Both runs end at 60.0 °C.** The integral term removes the steady error of P-only control in both cases. ✅
+
+5. **Answer and check.** <span data-check="61.5" data-unit="°C" data-label="Peak with the clamp" /> <span data-check="104" data-unit="s" data-label="Settling time with the clamp" data-tol="1" /> <span data-check="77.5" data-unit="°C" data-label="Peak without the clamp" /> <span data-check="329" data-unit="s" data-label="Settling time without the clamp" data-tol="1" /> With the clamp the bed overshoots by 1.5 °C and settles in about 104 s; without it the bed overshoots by 17.5 °C, half of the 35 °C step, and needs about 329 s. Check: the warm-up is the same in both runs up to 60 °C, because the heater is at 100% either way; only what happens after the setpoint differs, which is what windup means. A 17.5 °C overshoot can warp a print, so anti-windup is not optional. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
