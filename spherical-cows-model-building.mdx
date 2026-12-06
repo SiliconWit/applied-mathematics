@@ -379,6 +379,106 @@ The battery example shows the third and fourth lines of each card. At a 60 secon
   </TabItem>
 </Tabs>
 
+## Practice problems
+
+Each problem uses one habit of this lesson: a Fermi estimate before any detail, a check that a simple lumped model is valid, and a refinement when a "small" correction turns out to be large.
+
+### Problem 1: Sizing the water tank of a student hostel
+
+A college plans a new hostel for 400 students and must choose a roof tank and a borehole pump before any drawings exist. A Fermi estimate gives the size class in a few minutes, so the team can ask suppliers for prices.
+
+**Given:**
+- 400 students, about 80 L per person per day (showers, toilets, washing, drinking)
+- The tank should hold 2 days of use, for pump or power failures
+- The busiest hour takes about 15% of the daily use
+- The pump should refill one day of use in 8 hours
+
+**Find:** the daily use, the tank volume, the flow in the busiest hour, and the pump flow.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Daily use.** $400 \times 80 = 32\,000$ L, or 32 m³ per day. ✅
+
+2. **Tank.** $2 \times 32 = 64$ m³. ✅
+
+3. **Busiest hour.** $0.15 \times 32\,000 = 4800$ L in one hour, which is $4800/3600 = 1.33$ L/s. The pipes from the tank must carry this. ✅
+
+4. **Pump.** $32\,000 / (8 \times 3600) = 1.11$ L/s. ✅
+
+5. **Answer and check.** <span data-check="32" data-unit="m³" data-label="Daily use" /> <span data-check="64" data-unit="m³" data-label="Tank volume" /> <span data-check="1.33" data-unit="L/s" data-label="Flow in the busiest hour" /> <span data-check="1.11" data-unit="L/s" data-label="Pump flow" /> The hostel needs about 32 m³ a day, a tank of about 64 m³, pipes for about 1.3 L/s, and a pump of about 1.1 L/s. Check: each guess could be off by a factor of 1.5, so the true tank may be between about 40 and 100 m³; that is enough to choose between a 50 m³ and a 100 m³ standard tank. A tank of 64 m³ is a cube 4 m on a side, a sensible size for a roof stand. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Can a hot steel shaft be treated as one temperature?
+
+A 20 mm steel shaft leaves a heat-treatment oven at 180 °C and cools in still air at 25 °C. The fitter wants to know when it can be handled at 40 °C. The lumped model (one temperature for the whole part) is the spherical cow here, but it is valid only when the Biot number $Bi = hL_c/k$ is below about 0.1.
+
+**Given:**
+- Steel: $k = 45$ W/(m·K), $\rho = 7850$ kg/m³, $c = 490$ J/(kg·K)
+- Still air: $h = 15$ W/(m²·K)
+- Long shaft, so $L_c = V/A = D/4 = 0.005$ m
+- For comparison: a 200 mm concrete wall heated from both sides, $k = 1.4$ W/(m·K), $h = 10$ W/(m²·K), $L_c = 0.1$ m
+
+**Find:** the Biot number of the shaft and of the wall, the time constant of the shaft, and the time to cool to 40 °C.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Biot number of the shaft.** $Bi = 15 \times 0.005 / 45 = 0.0017$, far below 0.1. The inside of the shaft stays at one temperature, so the lumped model is valid. ✅
+
+2. **Biot number of the wall.** $Bi = 10 \times 0.1 / 1.4 = 0.71$. Concrete conducts heat so poorly that the inside lags the surface: a lumped model of the wall would be wrong. ✅
+
+3. **Time constant of the shaft.** $\tau = \rho c L_c / h = 7850 \times 490 \times 0.005 / 15 = 1282$ s, or 21.4 min. ✅
+
+4. **Time to 40 °C.** Newton's law of cooling, as for the coffee:
+
+   $$t = \tau \ln\frac{180 - 25}{40 - 25} = 1282 \times 2.335 = 2994 \text{ s} \approx 49.9 \text{ min}$$ ✅
+
+5. **Answer and check.** <span data-check="0.0017" data-unit="" data-label="Biot number of the shaft" data-tol="0.0001" /> <span data-check="0.71" data-unit="" data-label="Biot number of the wall" /> <span data-check="1282" data-unit="s" data-label="Time constant of the shaft" /> <span data-check="49.9" data-unit="min" data-label="Time to cool to 40 °C" /> The lumped model is valid for the shaft ($Bi = 0.0017$) and not for the wall ($Bi = 0.71$). The shaft can be handled after about 50 minutes. Check: the answer is about 2.3 time constants, and a drop from a gap of 155 °C to 15 °C is about a factor of 10, which needs $\ln 10 = 2.3$ time constants. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: When self-discharge is no longer a small correction
+
+The sensor node of the battery example is moved to a site where it reports only once every 15 minutes over a long-range radio. The active part of each cycle is now rare, so effects that were 1% corrections may become as large as the main effect.
+
+**Given:**
+- Cycle 900 s: measure for 3.0 s at 12 mA, transmit for 1.2 s at 45 mA, sleep the rest at 5 μA (0.005 mA)
+- Battery: 2600 mAh lithium-ion cell
+- Self-discharge about 2% of capacity per month (30 days); only 85% of the capacity is usable before the voltage is too low
+
+**Find:** the average current, the ideal battery life, and the life with self-discharge and usable capacity.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Charge per cycle.** Measure $3.0 \times 12 = 36.0$ mA·s, transmit $1.2 \times 45 = 54.0$ mA·s, sleep $895.8 \times 0.005 = 4.48$ mA·s. Total 94.48 mA·s. ✅
+
+2. **Average current.** $94.48 / 900 = 0.105$ mA. Sleep is now 4.7% of the charge, not 1%. ✅
+
+3. **Ideal life.** $2600 / 0.105 = 24\,767$ h, or 1032 days (2.8 years). ✅
+
+4. **Self-discharge as a current.** $0.02 \times 2600 / (30 \times 24) = 0.072$ mA, almost as large as the 0.105 mA the node itself uses. ✅
+
+5. **Refined life.** $0.85 \times 2600 / (0.105 + 0.072) = 12\,472$ h, or 520 days (1.4 years). ✅
+
+6. **Answer and check.** <span data-check="0.105" data-unit="mA" data-label="Average current of the node" /> <span data-check="1032" data-unit="days" data-label="Ideal battery life" /> <span data-check="520" data-unit="days" data-label="Life with self-discharge and usable capacity" /> The simple model promises 2.8 years, but self-discharge and the unusable 15% cut that to about 1.4 years, half. Check: the 20 to 30% cut of the battery example is not enough here, because the "correction" (0.072 mA) is the same size as the main effect (0.105 mA). This is the sign in this lesson for adding complexity. A cell with lower self-discharge, such as lithium thionyl chloride, is the better choice for this site. ✅
+
+</Steps>
+
+</details>
+
 ## The Spherical Cow Philosophy
 
 <InArticleAd />
