@@ -289,7 +289,7 @@ Mark a reading as an outlier if $|x_i - \text{median}| > 3 \times 1.4826 \times 
 
 Take five readings: 25.1, 24.8, 25.3, 40.0, 24.9.
 
-- 3-sigma: the mean is 28.02 and $\sigma$ is 5.99, so the limit is $3 \times 5.99 = 17.98$. The reading 40.0 is only 11.98 from the mean, so it is not marked.
+- 3-sigma: the mean is 28.02 and the sample $\sigma$ (dividing by $N-1$) is 6.70, so the limit is $3 \times 6.70 = 20.10$. The reading 40.0 is only 11.98 from the mean, so it is not marked.
 - MAD: the median is 25.1. The distances from it are 0, 0.3, 0.2, 14.9 and 0.2, and their median is 0.2. The limit is $3 \times 1.4826 \times 0.2 = 0.89$. The reading 40.0 is 14.9 away, so it is marked.
 
 ```python
